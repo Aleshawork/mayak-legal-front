@@ -119,9 +119,13 @@ function tree() {
   host.appendChild(s);
 }
 
-/* ---------- 3а. Маленький голубой снеговик рядом с ёлкой (слово владельца 01.12) ---------- */
+/* ---------- 3а. Голубой снеговик в конце слова «Маяк» (слово владельца 01.12) ----------
+   Навёл курсор — луч маяка медленно сужается на снеговике, а у снеговика падает на пол морковка.
+   Убрал курсор — луч так же медленно возвращается. Морковка лежит на полу до перезагрузки страницы.
+   Ширину луча читает js/main.js из window.mayakBeamK (1 — обычная). */
 function snowman() {
-  var host = document.getElementById('heroLh'); if (!host) return;
+  var word = $('.hero .word'); if (!word) return;
+  var tn = word.firstChild; if (!tn || tn.nodeType !== 3) return;
   var s = hide(svgEl('svg', { viewBox: '0 0 40 56', 'class': 'ny-sm' }));
   var body = { fill: '#BFE0F7', stroke: '#6FA8D6', 'stroke-width': 1.3 };
   svgEl('ellipse', { cx: 20, cy: 54, rx: 15, ry: 2.2, fill: '#DCEBF5' }, s);                       /* тень-сугробик */
@@ -129,12 +133,43 @@ function snowman() {
   svgEl('circle', Object.assign({ cx: 20, cy: 24, r: 8.5 }, body), s);
   svgEl('circle', Object.assign({ cx: 20, cy: 11, r: 6.5 }, body), s);
   svgEl('path', { d: 'M12.6 17.2 Q20 20.4 27.4 17.2 L27.8 19.6 Q20 23 12.2 19.6 Z M24.5 19.8 L27.5 27 L24.2 26.6 L22.6 20.6 Z', fill: '#E2574C' }, s);   /* шарф */
-  svgEl('path', { d: 'M20 11.6 L27.2 13 L20 13.4 Z', fill: '#F28C28' }, s);                       /* нос-морковка */
   [[17.6, 9.4], [22.2, 9.4], [20, 23], [20, 27.4], [20, 38.4], [20, 43.4]].forEach(function (p, i) {
     svgEl('circle', { cx: p[0], cy: p[1], r: i < 2 ? 0.95 : 1.15, fill: '#0D3B54' }, s); });
   svgEl('path', { d: 'M12 25 L4 19 M28 25 L35 20', stroke: '#7A4A27', 'stroke-width': 1.4, 'stroke-linecap': 'round', fill: 'none' }, s);   /* руки-веточки */
   svgEl('path', { d: 'M13.6 6.4 H26.4 L25 5.2 V0.8 H15 V5.2 Z', fill: '#0D3B54' }, s);             /* шляпа */
-  host.appendChild(s);
+  var nose = svgEl('path', { d: 'M20 11.6 L27.2 13 L20 13.4 Z', fill: '#F28C28', 'class': 'ny-nose' }, s);   /* морковка */
+  word.appendChild(s);
+
+  function place() {
+    var fs = parseFloat(getComputedStyle(word).fontSize), last = tn.textContent.length - 1, g = GLYPH_TOP[tn.textContent[last]] || { l: 0, w: 0.45 };
+    var probe = document.createElement('span'); probe.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+    word.insertBefore(probe, tn.nextSibling);
+    var wr = word.getBoundingClientRect(), base = probe.getBoundingClientRect().bottom - wr.top; probe.remove();
+    var r = document.createRange(); r.setStart(tn, last); r.setEnd(tn, last + 1);
+    var right = r.getBoundingClientRect().left - wr.left + (g.l + g.w) * fs;   /* правый край чернил «к» */
+    var h = fs * 0.56, w = h * 40 / 56;
+    s.style.cssText = 'left:' + (right + fs * 0.07).toFixed(1) + 'px;top:' + (base - h * 54.5 / 56).toFixed(1) + 'px;width:' + w.toFixed(1) + 'px;height:' + h.toFixed(1) + 'px';
+  }
+  var t, go = function () { try { place(); } catch (x) {} };
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(go);
+  window.addEventListener('load', go); setTimeout(go, 1500);
+  if ('ResizeObserver' in window) new ResizeObserver(function () { clearTimeout(t); t = setTimeout(go, 120); }).observe(word);
+
+  /* ширина луча: плавно к цели, медленно — около полутора секунд */
+  var k = 1, from = 1, to = 1, t0 = 0, DUR = 1500, raf = 0, back = 0;
+  function tween(now) {
+    var u = Math.min(1, (now - t0) / DUR), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+    k = from + (to - from) * e; window.mayakBeamK = k;
+    raf = u < 1 ? requestAnimationFrame(tween) : 0;
+  }
+  function beam(target) { from = k; to = target; t0 = performance.now(); if (!raf) raf = requestAnimationFrame(tween); }
+  function enter(e) {
+    clearTimeout(back); beam(0.18);
+    if (!s.classList.contains('fell')) s.classList.add('fell');   /* морковка падает один раз — и лежит до перезагрузки */
+    if (e && e.pointerType === 'touch') back = setTimeout(function () { beam(1); }, 2600);   /* на телефоне наведения нет: касание — и через пару секунд обратно */
+  }
+  s.addEventListener('pointerenter', enter);
+  s.addEventListener('pointerleave', function (e) { if (!e || e.pointerType !== 'touch') beam(1); });
 }
 
 /* ---------- 4. Снег на слове «Маяк» — по рельефу букв ---------- */

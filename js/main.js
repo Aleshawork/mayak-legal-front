@@ -2946,7 +2946,8 @@ land: {
       var dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
       var hb = hero.getBoundingClientRect(), p = lamp(lh, hero), wb = word.getBoundingClientRect();
       bsvg.setAttribute('viewBox', '0 0 ' + hb.width + ' ' + hb.height);
-      var spread = 0.085, L = Math.hypot(hb.width, hb.height) * 1.2;
+      /* window.mayakBeamK — ширина луча (1 — обычная); новогодний снеговик сужает луч на себе (js/ny.js) */
+      var spread = 0.085 * (window.mayakBeamK > 0 ? window.mayakBeamK : 1), L = Math.hypot(hb.width, hb.height) * 1.2;
       var wx = wb.left - hb.left, wy = wb.top - hb.top + wb.height * 0.52;
       var sweepX = function (k) { return Math.min(wx - 120 + (wb.width + 160) * (1 - k), p.x - 70); };
       // дальность пятна вдоль луча: пересечение со строкой слова, а если луч почти
