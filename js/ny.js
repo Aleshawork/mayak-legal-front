@@ -120,15 +120,16 @@ function tree() {
 }
 
 /* ---------- 3а. Голубой снеговик в конце слова «Маяк» (слово владельца 01.12) ----------
-   Навёл курсор — луч маяка медленно сужается на снеговике, а у снеговика падает на пол морковка.
-   Убрал курсор — луч так же медленно возвращается. Морковка лежит на полу до перезагрузки страницы.
-   Ширину луча читает js/main.js из window.mayakBeamK (1 — обычная). */
+   Навёл курсор — маяк медленно наводит луч на снеговика, как прожектор: конец луча съезжает
+   и сходится на нём. Когда луч целиком на снеговике (и ещё чуть-чуть) — с носа падает морковка
+   и лежит на полу до перезагрузки страницы. Убрал курсор — луч так же медленно возвращается.
+   Луч рисует js/main.js; сюда он отдаёт свои точки через window.mayakBeamFocus. */
 function snowman() {
-  var word = $('.hero .word'); if (!word) return;
+  var word = $('.hero .word'), hero = document.getElementById('hero'); if (!word || !hero) return;
   var tn = word.firstChild; if (!tn || tn.nodeType !== 3) return;
   var s = hide(svgEl('svg', { viewBox: '0 0 40 56', 'class': 'ny-sm' }));
   var body = { fill: '#BFE0F7', stroke: '#6FA8D6', 'stroke-width': 1.3 };
-  svgEl('ellipse', { cx: 20, cy: 54, rx: 15, ry: 2.2, fill: '#DCEBF5' }, s);                       /* тень-сугробик */
+  svgEl('ellipse', { cx: 22, cy: 54, rx: 17, ry: 2.2, fill: '#DCEBF5' }, s);                       /* тень-сугробик */
   svgEl('circle', Object.assign({ cx: 20, cy: 42, r: 12 }, body), s);
   svgEl('circle', Object.assign({ cx: 20, cy: 24, r: 8.5 }, body), s);
   svgEl('circle', Object.assign({ cx: 20, cy: 11, r: 6.5 }, body), s);
@@ -137,7 +138,11 @@ function snowman() {
     svgEl('circle', { cx: p[0], cy: p[1], r: i < 2 ? 0.95 : 1.15, fill: '#0D3B54' }, s); });
   svgEl('path', { d: 'M12 25 L4 19 M28 25 L35 20', stroke: '#7A4A27', 'stroke-width': 1.4, 'stroke-linecap': 'round', fill: 'none' }, s);   /* руки-веточки */
   svgEl('path', { d: 'M13.6 6.4 H26.4 L25 5.2 V0.8 H15 V5.2 Z', fill: '#0D3B54' }, s);             /* шляпа */
-  var nose = svgEl('path', { d: 'M20 11.6 L27.2 13 L20 13.4 Z', fill: '#F28C28', 'class': 'ny-nose' }, s);   /* морковка */
+  /* морковка: крупнее, с бороздками и ботвой — чтобы на полу её было видно */
+  var nose = svgEl('g', { 'class': 'ny-nose' }, s);
+  svgEl('path', { d: 'M18.6 10.4 L32 12.7 L18.6 14.6 Z', fill: '#FF8A1F', stroke: '#C9611A', 'stroke-width': 0.6, 'stroke-linejoin': 'round' }, nose);
+  svgEl('path', { d: 'M22 11.3 L22.6 13.7 M25.4 11.9 L25.9 13.3 M28.6 12.4 L28.9 13', stroke: '#C9611A', 'stroke-width': 0.55, 'stroke-linecap': 'round' }, nose);
+  svgEl('path', { d: 'M18.8 11.3 L16.4 9.6 M18.8 12.6 L16 12.4 M18.8 13.7 L16.6 15.2', stroke: '#3F9B52', 'stroke-width': 0.9, 'stroke-linecap': 'round' }, nose);
   word.appendChild(s);
 
   function place() {
@@ -155,21 +160,32 @@ function snowman() {
   window.addEventListener('load', go); setTimeout(go, 1500);
   if ('ResizeObserver' in window) new ResizeObserver(function () { clearTimeout(t); t = setTimeout(go, 120); }).observe(word);
 
-  /* ширина луча: плавно к цели, медленно — около полутора секунд */
-  var k = 1, from = 1, to = 1, t0 = 0, DUR = 1500, raf = 0, back = 0;
+  /* наведение: k — насколько луч наведён (0 — обычный, 1 — конец луча на снеговике) */
+  var k = 0, from = 0, to = 0, t0 = 0, DUR = 1800, raf = 0, back = 0, drop = 0;
+  var ease = function (u) { return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
   function tween(now) {
-    var u = Math.min(1, (now - t0) / DUR), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
-    k = from + (to - from) * e; window.mayakBeamK = k;
-    raf = u < 1 ? requestAnimationFrame(tween) : 0;
+    var u = Math.min(1, (now - t0) / DUR); k = from + (to - from) * ease(u);
+    if (u < 1) { raf = requestAnimationFrame(tween); return; }
+    raf = 0;
+    if (to === 1 && !s.classList.contains('fell')) drop = setTimeout(function () { if (to === 1) s.classList.add('fell'); }, 250);   /* луч дошёл — и через миг морковка падает */
   }
-  function beam(target) { from = k; to = target; t0 = performance.now(); if (!raf) raf = requestAnimationFrame(tween); }
+  function aim(target) { clearTimeout(drop); from = k; to = target; t0 = performance.now() - (target === 1 ? 0 : 0); if (!raf) raf = requestAnimationFrame(tween); }
+  window.mayakBeamFocus = function (pts, p) {
+    if (k <= 0.001) return pts;
+    var a = pts.split(' ').map(Number), hb = hero.getBoundingClientRect(), sb = s.getBoundingClientRect();
+    var tx = sb.left - hb.left + sb.width * 0.5, ty = sb.top - hb.top + sb.height * 0.52;
+    var dx = tx - p.x, dy = ty - p.y, D = Math.hypot(dx, dy) || 1, ux = dx / D, uy = dy / D;
+    var R = sb.height * 0.62, L = D + R * 0.35, sp = Math.atan2(R, L), c = Math.cos(sp), sn = Math.sin(sp);
+    var A = { x: ux * c - uy * sn, y: ux * sn + uy * c }, B = { x: ux * c + uy * sn, y: -ux * sn + uy * c };
+    var f = [p.x - uy * 3, p.y + ux * 3, p.x + A.x * L, p.y + A.y * L, p.x + B.x * L, p.y + B.y * L, p.x + uy * 3, p.y - ux * 3];
+    return a.map(function (v, i) { return (v + (f[i] - v) * k).toFixed(1); }).join(' ');
+  };
   function enter(e) {
-    clearTimeout(back); beam(0.18);
-    if (!s.classList.contains('fell')) s.classList.add('fell');   /* морковка падает один раз — и лежит до перезагрузки */
-    if (e && e.pointerType === 'touch') back = setTimeout(function () { beam(1); }, 2600);   /* на телефоне наведения нет: касание — и через пару секунд обратно */
+    clearTimeout(back); aim(1);
+    if (e && e.pointerType === 'touch') back = setTimeout(function () { aim(0); }, DUR + 2200);   /* на телефоне наведения нет: касание — и через пару секунд обратно */
   }
   s.addEventListener('pointerenter', enter);
-  s.addEventListener('pointerleave', function (e) { if (!e || e.pointerType !== 'touch') beam(1); });
+  s.addEventListener('pointerleave', function (e) { if (!e || e.pointerType !== 'touch') aim(0); });
 }
 
 /* ---------- 4. Снег на слове «Маяк» — по рельефу букв ---------- */

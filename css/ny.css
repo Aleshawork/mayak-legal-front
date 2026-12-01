@@ -20,7 +20,7 @@
 .ny-sm{position:absolute;z-index:4;overflow:visible;cursor:pointer;pointer-events:visiblePainted}
 .ny-sm .ny-nose{transform-box:fill-box;transform-origin:0% 50%}
 .ny-sm.fell .ny-nose{animation:ny-fall 1.2s cubic-bezier(.45,0,.8,.4) forwards}
-@keyframes ny-fall{0%{transform:none}12%{transform:translate(2px,-1px) rotate(-12deg)}70%{transform:translate(16px,40.5px) rotate(150deg)}82%{transform:translate(18px,38.6px) rotate(168deg)}100%{transform:translate(20px,40.6px) rotate(180deg)}}
+@keyframes ny-fall{0%{transform:none}12%{transform:translate(2px,-1.5px) rotate(-14deg)}70%{transform:translate(22px,40.6px) rotate(150deg)}82%{transform:translate(24px,38px) rotate(168deg)}100%{transform:translate(26px,40.3px) rotate(180deg)}}
 /* на телефоне подпись первого экрана идёт почти до края: ёлка вплотную к маяку, снеговик — у подножия маяка справа */
 @media (max-width:860px){.ny-tree{left:-19%;bottom:4%;height:29%}}
 

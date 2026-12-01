@@ -2946,8 +2946,7 @@ land: {
       var dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
       var hb = hero.getBoundingClientRect(), p = lamp(lh, hero), wb = word.getBoundingClientRect();
       bsvg.setAttribute('viewBox', '0 0 ' + hb.width + ' ' + hb.height);
-      /* window.mayakBeamK — ширина луча (1 — обычная); новогодний снеговик сужает луч на себе (js/ny.js) */
-      var spread = 0.085 * (window.mayakBeamK > 0 ? window.mayakBeamK : 1), L = Math.hypot(hb.width, hb.height) * 1.2;
+      var spread = 0.085, L = Math.hypot(hb.width, hb.height) * 1.2;
       var wx = wb.left - hb.left, wy = wb.top - hb.top + wb.height * 0.52;
       var sweepX = function (k) { return Math.min(wx - 120 + (wb.width + 160) * (1 - k), p.x - 70); };
       // дальность пятна вдоль луча: пересечение со строкой слова, а если луч почти
@@ -2991,7 +2990,10 @@ land: {
         ang = wrap(ang + vel * dt);
       }
       var ux = Math.cos(ang / R2D), uy = Math.sin(ang / R2D), d = Math.max(0, dist);
-      poly.setAttribute('points', wedge(p, ux, uy, L, spread));
+      var bp = wedge(p, ux, uy, L, spread);
+      /* window.mayakBeamFocus — новогодний модуль (js/ny.js) наводит конец луча на снеговика; вне сезона его нет */
+      if (typeof window.mayakBeamFocus === 'function') bp = window.mayakBeamFocus(bp, p) || bp;
+      poly.setAttribute('points', bp);
       grad.setAttribute('x1', p.x); grad.setAttribute('y1', p.y); grad.setAttribute('x2', p.x + ux * L); grad.setAttribute('y2', p.y + uy * L);
       word.style.setProperty('--sx', (p.x + ux * d - wx) + 'px');      // пятно света на слове
       word.style.setProperty('--sy', (wy - (wb.top - hb.top)) + 'px');
