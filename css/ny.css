@@ -11,9 +11,6 @@
 
 /* снеговик стоит на базовой линии в конце слова «Маяк»; единственное, что ловит курсор */
 .ny-sm{position:absolute;z-index:4;overflow:visible;cursor:pointer;pointer-events:visiblePainted}
-.ny-sm .ny-nose{transform-box:fill-box;transform-origin:0% 50%}
-.ny-sm.fell .ny-nose{animation:ny-fall 1.2s cubic-bezier(.45,0,.8,.4) forwards}
-@keyframes ny-fall{0%{transform:none}12%{transform:translate(2px,-1.5px) rotate(-14deg)}70%{transform:translate(22px,40.6px) rotate(150deg)}82%{transform:translate(24px,38px) rotate(168deg)}100%{transform:translate(26px,40.3px) rotate(180deg)}}
 
 /* ---------- снег на слове «Маяк» ---------- */
 .ny-cap{position:absolute;pointer-events:none;z-index:3;overflow:visible}
@@ -41,5 +38,4 @@
 
 @media (prefers-reduced-motion:reduce){
   .ny-lb,.ny-flake,.ny-house .ny-win{animation:none!important}
-  .ny-sm.fell .ny-nose{animation-duration:.01s}
 }

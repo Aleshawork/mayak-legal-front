@@ -62,6 +62,7 @@ function snowInBeam() {
         ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill(); ctx.stroke();
       }
     }
+    if (window.__nyDust) window.__nyDust(ctx, move);   /* пыль в сфокусированном луче (снеговик) */
     ctx.restore();
   }
   function loop() { draw(true); raf = run ? requestAnimationFrame(loop) : 0; }
@@ -101,29 +102,52 @@ function lighthouseGarland() {
 }
 
 /* ---------- 3а. Голубой снеговик в конце слова «Маяк» (слово владельца 01.12) ----------
-   Навёл курсор — маяк медленно наводит луч на снеговика, как прожектор: конец луча, круглый,
-   съезжает и сходится на нём. Когда луч целиком на снеговике (и ещё чуть-чуть) — с носа падает морковка
-   и лежит на полу до перезагрузки страницы. Убрал курсор — луч так же медленно возвращается.
+   Навёл курсор — маяк наводит на снеговика прожектор в два такта: сначала поворачивает и
+   укорачивает луч (пятно ещё широкое и мягкое), потом фокусирует — пятно сжимается до снеговика,
+   чуть проскакивает и встаёт; свет собирается и ярчает, фонарь разгорается, снеговик подсвечен
+   с той стороны, где маяк, тень ложится на пол. Когда свет собрался — морковка покачивается,
+   выскакивает, падает по параболе, отскакивает и замирает на полу; снеговик смотрит на неё.
+   Убрал курсор — пятно расплывается, луч уходит назад (быстрее, чем пришёл).
+   Морковка и взгляд снеговика остаются до перезагрузки страницы.
    Луч рисует js/main.js; сюда он отдаёт свои точки через window.mayakBeamFocus. */
+var NY_REDUCE = REDUCE;
 function snowman() {
-  var word = $('.hero .word'), hero = document.getElementById('hero'); if (!word || !hero) return;
+  var word = $('.hero .word'), hero = document.getElementById('hero'), bsvg = document.getElementById('heroBeam'), bpoly = document.getElementById('heroBeamPoly');
+  if (!word || !hero) return;
   var tn = word.firstChild; if (!tn || tn.nodeType !== 3) return;
+
+  /* --- сам снеговик --- */
   var s = hide(svgEl('svg', { viewBox: '0 0 40 56', 'class': 'ny-sm' }));
+  var defs = svgEl('defs', {}, s);
+  var rim = svgEl('radialGradient', { id: 'nySmRim', cx: '0.82', cy: '0.38', r: '0.75' }, defs);
+  svgEl('stop', { offset: '0', 'stop-color': '#FFE6A8', 'stop-opacity': '.95' }, rim);
+  svgEl('stop', { offset: '.55', 'stop-color': '#FFD27A', 'stop-opacity': '.35' }, rim);
+  svgEl('stop', { offset: '1', 'stop-color': '#FFD27A', 'stop-opacity': '0' }, rim);
+  var blur = svgEl('filter', { id: 'nySmBlur', x: '-50%', y: '-200%', width: '200%', height: '500%' }, defs);
+  svgEl('feGaussianBlur', { stdDeviation: '1.2' }, blur);
   var body = { fill: '#BFE0F7', stroke: '#6FA8D6', 'stroke-width': 1.3 };
-  svgEl('ellipse', { cx: 22, cy: 54, rx: 17, ry: 2.2, fill: '#DCEBF5' }, s);                       /* тень-сугробик */
+  var shadow = svgEl('ellipse', { cx: 6, cy: 54.6, rx: 15, ry: 2.3, fill: '#0D3B54', filter: 'url(#nySmBlur)', opacity: 0 }, s);   /* тень от маяка — влево */
+  svgEl('ellipse', { cx: 22, cy: 54, rx: 17, ry: 2.2, fill: '#DCEBF5' }, s);
   svgEl('circle', Object.assign({ cx: 20, cy: 42, r: 12 }, body), s);
   svgEl('circle', Object.assign({ cx: 20, cy: 24, r: 8.5 }, body), s);
-  svgEl('circle', Object.assign({ cx: 20, cy: 11, r: 6.5 }, body), s);
+  var head = svgEl('g', { 'class': 'ny-head' }, s);
+  svgEl('circle', Object.assign({ cx: 20, cy: 11, r: 6.5 }, body), head);
+  var pupils = svgEl('g', {}, head);
+  svgEl('circle', { cx: 17.6, cy: 9.4, r: 0.95, fill: '#0D3B54' }, pupils);
+  svgEl('circle', { cx: 22.2, cy: 9.4, r: 0.95, fill: '#0D3B54' }, pupils);
+  svgEl('path', { d: 'M13.6 6.4 H26.4 L25 5.2 V0.8 H15 V5.2 Z', fill: '#0D3B54' }, head);             /* шляпа */
   svgEl('path', { d: 'M12.6 17.2 Q20 20.4 27.4 17.2 L27.8 19.6 Q20 23 12.2 19.6 Z M24.5 19.8 L27.5 27 L24.2 26.6 L22.6 20.6 Z', fill: '#E2574C' }, s);   /* шарф */
-  [[17.6, 9.4], [22.2, 9.4], [20, 23], [20, 27.4], [20, 38.4], [20, 43.4]].forEach(function (p, i) {
-    svgEl('circle', { cx: p[0], cy: p[1], r: i < 2 ? 0.95 : 1.15, fill: '#0D3B54' }, s); });
+  [[20, 23], [20, 27.4], [20, 38.4], [20, 43.4]].forEach(function (p) { svgEl('circle', { cx: p[0], cy: p[1], r: 1.15, fill: '#0D3B54' }, s); });
   svgEl('path', { d: 'M12 25 L4 19 M28 25 L35 20', stroke: '#7A4A27', 'stroke-width': 1.4, 'stroke-linecap': 'round', fill: 'none' }, s);   /* руки-веточки */
-  svgEl('path', { d: 'M13.6 6.4 H26.4 L25 5.2 V0.8 H15 V5.2 Z', fill: '#0D3B54' }, s);             /* шляпа */
-  /* морковка: крупнее, с бороздками и ботвой — чтобы на полу её было видно */
-  var nose = svgEl('g', { 'class': 'ny-nose' }, s);
-  svgEl('path', { d: 'M18.6 10.4 L32 12.7 L18.6 14.6 Z', fill: '#FF8A1F', stroke: '#C9611A', 'stroke-width': 0.6, 'stroke-linejoin': 'round' }, nose);
-  svgEl('path', { d: 'M22 11.3 L22.6 13.7 M25.4 11.9 L25.9 13.3 M28.6 12.4 L28.9 13', stroke: '#C9611A', 'stroke-width': 0.55, 'stroke-linecap': 'round' }, nose);
-  svgEl('path', { d: 'M18.8 11.3 L16.4 9.6 M18.8 12.6 L16 12.4 M18.8 13.7 L16.6 15.2', stroke: '#3F9B52', 'stroke-width': 0.9, 'stroke-linecap': 'round' }, nose);
+  /* подсветка со стороны маяка */
+  var lit = svgEl('g', { opacity: 0, style: 'mix-blend-mode:screen' }, s);
+  [[20, 42, 12], [20, 24, 8.5], [20, 11, 6.5]].forEach(function (c) { svgEl('circle', { cx: c[0], cy: c[1], r: c[2], fill: 'url(#nySmRim)' }, lit); });
+  /* морковка: внешняя группа падает (вращение вокруг середины), внутренняя покачивается на носу */
+  var fall = svgEl('g', { 'class': 'ny-nose' }, s), wob = svgEl('g', {}, fall);
+  svgEl('path', { d: 'M18.6 10.4 L32 12.7 L18.6 14.6 Z', fill: '#FF8A1F', stroke: '#C9611A', 'stroke-width': 0.6, 'stroke-linejoin': 'round' }, wob);
+  svgEl('path', { d: 'M22 11.3 L22.6 13.7 M25.4 11.9 L25.9 13.3 M28.6 12.4 L28.9 13', stroke: '#C9611A', 'stroke-width': 0.55, 'stroke-linecap': 'round' }, wob);
+  svgEl('path', { d: 'M18.8 11.3 L16.4 9.6 M18.8 12.6 L16 12.4 M18.8 13.7 L16.6 15.2', stroke: '#3F9B52', 'stroke-width': 0.9, 'stroke-linecap': 'round' }, wob);
+  var cShadow = svgEl('ellipse', { cx: 44, cy: 54.4, rx: 7, ry: 1.3, fill: '#0D3B54', opacity: 0, filter: 'url(#nySmBlur)' }, s);
   word.appendChild(s);
 
   function place() {
@@ -136,48 +160,160 @@ function snowman() {
     var h = fs * 0.56, w = h * 40 / 56;
     s.style.cssText = 'left:' + (right + fs * 0.07).toFixed(1) + 'px;top:' + (base - h * 54.5 / 56).toFixed(1) + 'px;width:' + w.toFixed(1) + 'px;height:' + h.toFixed(1) + 'px';
   }
-  var t, go = function () { try { place(); } catch (x) {} };
+  var tm, go = function () { try { place(); } catch (x) {} };
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(go);
   window.addEventListener('load', go); setTimeout(go, 1500);
-  if ('ResizeObserver' in window) new ResizeObserver(function () { clearTimeout(t); t = setTimeout(go, 120); }).observe(word);
+  if ('ResizeObserver' in window) new ResizeObserver(function () { clearTimeout(tm); tm = setTimeout(go, 120); }).observe(word);
 
-  /* наведение: k — насколько луч наведён (0 — обычный, 1 — конец луча на снеговике) */
-  var k = 0, from = 0, to = 0, t0 = 0, DUR = 1800, raf = 0, back = 0, drop = 0;
-  var ease = function (u) { return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
-  function tween(now) {
-    var u = Math.min(1, (now - t0) / DUR); k = from + (to - from) * ease(u);
-    if (u < 1) { raf = requestAnimationFrame(tween); return; }
-    raf = 0;
-    if (to === 1 && !s.classList.contains('fell')) drop = setTimeout(function () { if (to === 1) s.classList.add('fell'); }, 250);   /* луч дошёл — и через миг морковка падает */
+  /* --- свет: слои поверх луча main.js в той же системе координат --- */
+  var bdefs = bsvg.querySelector('defs') || svgEl('defs', {}, bsvg);
+  var hot = svgEl('radialGradient', { id: 'nyHot' }, bdefs);
+  svgEl('stop', { offset: '0', 'stop-color': '#FFF6DC', 'stop-opacity': '.95' }, hot);
+  svgEl('stop', { offset: '.45', 'stop-color': '#FFD98A', 'stop-opacity': '.55' }, hot);
+  svgEl('stop', { offset: '1', 'stop-color': '#F2A93B', 'stop-opacity': '0' }, hot);
+  var lampG = svgEl('radialGradient', { id: 'nyLamp' }, bdefs);
+  svgEl('stop', { offset: '0', 'stop-color': '#FFF3CF', 'stop-opacity': '.9' }, lampG);
+  svgEl('stop', { offset: '1', 'stop-color': '#FFD27A', 'stop-opacity': '0' }, lampG);
+  var pen = svgEl('polygon', { fill: 'url(#hbG)', opacity: 0 });   /* полутень — мягкий край луча */
+  bsvg.insertBefore(pen, bpoly);
+  var spot = svgEl('ellipse', { fill: 'url(#nyHot)', opacity: 0 }, bsvg);
+  var glow = svgEl('circle', { fill: 'url(#nyLamp)', opacity: 0 }, bsvg);
+
+  /* --- два такта: a — поворот и длина, f — фокус (может чуть проскочить за 1) --- */
+  var st = { a: 0, f: 0 }, tw = {}, rafT = 0, dropT = 0, fell = false;
+  var easeIO = function (u) { return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
+  var easeBack = function (u) { var c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2); };   /* с проскоком */
+  var easeOut = function (u) { return 1 - Math.pow(1 - u, 3); };
+  function anim(key, to, dur, delay, ease, done) {
+    tw[key] = { from: st[key], to: to, t0: performance.now() + (delay || 0), dur: dur, ease: ease, done: done };
+    if (!rafT) rafT = requestAnimationFrame(step);
   }
-  function aim(target) { clearTimeout(drop); from = k; to = target; t0 = performance.now() - (target === 1 ? 0 : 0); if (!raf) raf = requestAnimationFrame(tween); }
-  /* Луч при наведении — конус от фонаря с круглым концом: у фонаря узкий, к концу шире.
-     Плавно меняются направление, длина и ширина конца: из обычного луча (уходит за край экрана)
-     в пучок, который кончается кругом на снеговике. */
+  function step(now) {
+    var busy = false;
+    Object.keys(tw).forEach(function (key) {
+      var t = tw[key]; if (!t) return;
+      var u = (now - t.t0) / t.dur; if (u < 0) { busy = true; return; }
+      if (u >= 1) { st[key] = t.to; tw[key] = null; if (t.done) t.done(); return; }
+      st[key] = t.from + (t.to - t.from) * t.ease(u); busy = true;
+    });
+    rafT = busy ? requestAnimationFrame(step) : 0;
+  }
+
   window.mayakBeamFocus = function (pts, p) {
-    if (k <= 0.001) return pts;
-    var a = pts.split(' ').map(Number), hb = hero.getBoundingClientRect(), sb = s.getBoundingClientRect();
-    var mx = (a[2] + a[4]) / 2, my = (a[3] + a[5]) / 2;                                  /* обычный луч: середина дальнего края */
-    var L0 = Math.hypot(mx - p.x, my - p.y) || 1, W0 = Math.hypot(a[2] - a[4], a[3] - a[5]) / 2, A0 = Math.atan2(my - p.y, mx - p.x);
-    var tx = sb.left - hb.left + sb.width * 0.5, ty = sb.top - hb.top + sb.height * 0.5;   /* снеговик */
-    var L1 = Math.hypot(tx - p.x, ty - p.y) || 1, W1 = sb.height * 0.6, A1 = Math.atan2(ty - p.y, tx - p.x);
+    var a = st.a, f = st.f;
+    if (a <= 0.001 && f <= 0.001) { pen.setAttribute('opacity', 0); spot.setAttribute('opacity', 0); glow.setAttribute('opacity', 0); lit.setAttribute('opacity', 0); shadow.setAttribute('opacity', 0); window.__nyBeam = null; return pts; }
+    var q = pts.split(' ').map(Number), hb = hero.getBoundingClientRect(), sb = s.getBoundingClientRect();
+    var mx = (q[2] + q[4]) / 2, my = (q[3] + q[5]) / 2;
+    var L0 = Math.hypot(mx - p.x, my - p.y) || 1, W0 = Math.hypot(q[2] - q[4], q[3] - q[5]) / 2, A0 = Math.atan2(my - p.y, mx - p.x);
+    var tx = sb.left - hb.left + sb.width * 0.5, ty = sb.top - hb.top + sb.height * 0.5;
+    var L1 = Math.hypot(tx - p.x, ty - p.y) || 1, R = sb.height * 0.6, A1 = Math.atan2(ty - p.y, tx - p.x);
     var dA = ((A1 - A0 + 3 * Math.PI) % (2 * Math.PI)) - Math.PI;
-    var A = A0 + dA * k, L = L0 + (L1 - L0) * k, W = W0 + (W1 - W0) * k;
-    var ux = Math.cos(A), uy = Math.sin(A), nx = -uy, ny = ux, cx = p.x + ux * L, cy = p.y + uy * L;
-    var out = [p.x + nx * 3, p.y + ny * 3, cx + nx * W, cy + ny * W];
-    for (var j = 1; j < 24; j++) {                                                     /* полукруг на дальнем конце */
-      var t = Math.PI / 2 - Math.PI * j / 24, c = Math.cos(t), sn = Math.sin(t);
-      out.push(cx + (ux * c + nx * sn) * W, cy + (uy * c + ny * sn) * W);
+    var A = A0 + dA * a, L = L0 + (L1 - L0) * a;
+    /* пока луч поворачивает и укорачивается, он держит свой обычный угол раскрытия (не «шар»), и только к концу
+       первого такта собирается в широкое мягкое пятно; второй такт — резкость */
+    var Wwide = R * 2.4, W = (L * W0 / L0) * (1 - a) + Wwide * a; W = W + (R - W) * f;
+    W = Math.max(R * 0.82, W);
+    var ux = Math.cos(A), uy = Math.sin(A), nx = -uy, ny = ux, cx = p.x + ux * L, cy = p.y + uy * L, E = 1.15;   /* пятно чуть вытянуто вдоль луча */
+    function shape(Wk, back) {
+      var o = [p.x + nx * back, p.y + ny * back, cx + nx * Wk, cy + ny * Wk];
+      for (var j = 1; j < 24; j++) {
+        var t = Math.PI / 2 - Math.PI * j / 24, c = Math.cos(t), sn = Math.sin(t);
+        o.push(cx + (ux * c * E + nx * sn) * Wk, cy + (uy * c * E + ny * sn) * Wk);
+      }
+      o.push(cx - nx * Wk, cy - ny * Wk, p.x - nx * back, p.y - ny * back);
+      return o.map(function (v) { return v.toFixed(1); }).join(' ');
     }
-    out.push(cx - nx * W, cy - ny * W, p.x - nx * 3, p.y - ny * 3);
-    return out.map(function (v) { return v.toFixed(1); }).join(' ');
+    var ff = Math.min(1, Math.max(0, f));
+    pen.setAttribute('points', shape(W * 1.14, 4)); pen.setAttribute('opacity', (0.32 * a * a).toFixed(3));
+    var deg = (A * 180 / Math.PI).toFixed(1);
+    spot.setAttribute('cx', cx.toFixed(1)); spot.setAttribute('cy', cy.toFixed(1)); spot.setAttribute('rx', (W * E * 1.05).toFixed(1)); spot.setAttribute('ry', (W * 1.05).toFixed(1));
+    spot.setAttribute('transform', 'rotate(' + deg + ' ' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ')'); spot.setAttribute('opacity', (0.15 * a + 0.75 * ff).toFixed(3));
+    glow.setAttribute('cx', p.x.toFixed(1)); glow.setAttribute('cy', p.y.toFixed(1)); glow.setAttribute('r', Math.max(26, R * 0.9).toFixed(1)); glow.setAttribute('opacity', (0.85 * ff).toFixed(3));
+    lit.setAttribute('opacity', (0.95 * ff).toFixed(3)); shadow.setAttribute('opacity', (0.22 * ff).toFixed(3));
+    window.__nyBeam = { px: p.x, py: p.y, ux: ux, uy: uy, L: L, W: W, k: ff };
+    return shape(W, 3);
   };
-  function enter(e) {
-    clearTimeout(back); aim(1);
-    if (e && e.pointerType === 'touch') back = setTimeout(function () { aim(0); }, DUR + 2200);   /* на телефоне наведения нет: касание — и через пару секунд обратно */
+
+  /* пыль в сфокусированном луче: частицы текут к снеговику и гаснут к краям пучка (рисует снег-в-луче) */
+  var dust = []; for (var i = 0; i < 70; i++) dust.push({ t: Math.random(), s: Math.random() * 2 - 1, v: 0.05 + Math.random() * 0.12, r: 0.7 + Math.random() * 1.5, ph: Math.random() * 6.3 });
+  window.__nyDust = function (ctx, move) {
+    var b = window.__nyBeam; if (!b || b.k < 0.05) return;
+    for (var j = 0; j < dust.length; j++) {
+      var d = dust[j];
+      if (move) { d.t += d.v / 60; d.ph += 0.03; if (d.t > 1) { d.t = 0.08; d.s = Math.random() * 2 - 1; } }
+      var half = 3 + (b.W - 3) * d.t, off = d.s * half * 0.92 + Math.sin(d.ph) * 2;
+      var x = b.px + b.ux * b.L * d.t - b.uy * off, y = b.py + b.uy * b.L * d.t + b.ux * off;
+      ctx.globalAlpha = b.k * (1 - Math.abs(d.s)) * Math.min(1, d.t * 4) * 0.9;
+      ctx.fillStyle = '#FFFDF4'; ctx.beginPath(); ctx.arc(x, y, d.r, 0, 6.283); ctx.fill();
+    }
+  };
+
+  /* --- морковка --- */
+  function puff(x, y) {
+    for (var j = 0; j < 6; j++) {
+      var c = svgEl('circle', { cx: x, cy: y, r: 0.9 + Math.random() * 0.8, fill: '#FFFFFF', stroke: '#C9DBE6', 'stroke-width': 0.3 }, s);
+      var ang = Math.PI * (1.05 + Math.random() * 0.9), dist = 3 + Math.random() * 4;
+      var an = c.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: 'translate(' + (Math.cos(ang) * dist).toFixed(2) + 'px,' + (Math.sin(ang) * dist).toFixed(2) + 'px)', opacity: 0 }],
+                         { duration: 520 + Math.random() * 200, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'forwards' });
+      an.onfinish = (function (el) { return function () { el.remove(); }; })(c);
+    }
   }
+  function dropCarrot() {
+    if (fell) return; fell = true; s.classList.add('fell');
+    if (NY_REDUCE) { fall.setAttribute('transform', 'translate(26 40.6) rotate(174 25.3 12.5)'); cShadow.setAttribute('opacity', 0.25); pupils.setAttribute('transform', 'translate(.7 .9)'); return; }
+    /* 1. покачивается на носу */
+    wob.style.transformBox = 'view-box'; wob.style.transformOrigin = '18.6px 12.5px';
+    var w = wob.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(-9deg)' }, { transform: 'rotate(7deg)' }, { transform: 'rotate(-6deg)' }, { transform: 'rotate(4deg)' }, { transform: 'rotate(0deg)' }],
+                        { duration: 460, easing: 'ease-in-out' });
+    w.onfinish = function () {
+      /* 2. выскакивает и падает по параболе, вращаясь вокруг середины; 3. отскок, скольжение, замирает */
+      var cx0 = 25.3, cy0 = 12.5, vx = 38, vy = -14, g = 300, tLand, frames = [], T = 1.25, dt = 0.02;
+      var yFloor = 54 - 2.1 - cy0;                                       /* середина морковки, лежащей на полу */
+      tLand = (-vy + Math.sqrt(vy * vy + 2 * g * yFloor)) / g;
+      var xLand = vx * tLand, rotLand = 470;
+      for (var t = 0; t <= T + 1e-9; t += dt) {
+        var x, y, r;
+        if (t <= tLand) { x = vx * t; y = vy * t + 0.5 * g * t * t; r = rotLand * t / tLand; }
+        else {
+          var u = t - tLand, b1 = 0.16, b2 = 0.09;
+          if (u < b1) { var k = u / b1; x = xLand + 3 * k; y = yFloor - 4.2 * Math.sin(Math.PI * k); r = rotLand + 40 * k; }
+          else if (u < b1 + b2) { var k2 = (u - b1) / b2; x = xLand + 3 + 1.5 * k2; y = yFloor - 1.3 * Math.sin(Math.PI * k2); r = rotLand + 40 + 14 * k2; }
+          else { var k3 = Math.min(1, (u - b1 - b2) / 0.25), e = 1 - Math.pow(1 - k3, 3); x = xLand + 4.5 + 1.8 * e; y = yFloor; r = rotLand + 54 + 4 * e; }
+        }
+        frames.push({ transform: 'translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px) rotate(' + r.toFixed(1) + 'deg)', offset: Math.min(1, t / T) });
+      }
+      /* последний кадр — ровно в конце: иначе анимация «доезжает» до исходного места и морковка возвращается на нос */
+      frames[frames.length - 1].offset = 1;
+      fall.style.transformBox = 'view-box'; fall.style.transformOrigin = cx0 + 'px ' + cy0 + 'px';
+      fall.animate(frames, { duration: T * 1000, easing: 'linear', fill: 'forwards' });
+      setTimeout(function () {
+        puff(cx0 + xLand, 54);
+        cShadow.setAttribute('cx', (cx0 + xLand + 4).toFixed(1));
+        cShadow.animate([{ opacity: 0 }, { opacity: 0.25 }], { duration: 300, fill: 'forwards' });
+        /* снеговик замечает: смотрит вниз на морковку и наклоняет голову */
+        pupils.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(.7px,.9px)' }], { duration: 380, delay: 220, easing: 'ease-out', fill: 'forwards' });
+        head.style.transformBox = 'view-box'; head.style.transformOrigin = '20px 17px';
+        head.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(8deg)' }, { transform: 'rotate(6deg)' }], { duration: 700, delay: 380, easing: 'ease-out', fill: 'forwards' });
+      }, tLand * 1000);
+    };
+  }
+
+  function enter(e) {
+    clearTimeout(dropT); clearTimeout(back);
+    if (NY_REDUCE) { st.a = 1; st.f = 1; dropCarrot(); return; }
+    anim('a', 1, 900, 0, easeIO);
+    anim('f', 1, 950, 650, easeBack, function () { dropT = setTimeout(dropCarrot, 220); });   /* свет собрался — и через миг морковка */
+    if (e && e.pointerType === 'touch') back = setTimeout(leave, 1600 + 2400);   /* на телефоне наведения нет: касание — и через пару секунд обратно */
+  }
+  function leave() {
+    clearTimeout(dropT);
+    if (NY_REDUCE) { st.a = 0; st.f = 0; return; }
+    anim('f', 0, 400, 0, easeOut);                 /* расфокус */
+    anim('a', 0, 1200, 250, easeIO);               /* и луч уходит назад */
+  }
+  var back = 0;
   s.addEventListener('pointerenter', enter);
-  s.addEventListener('pointerleave', function (e) { if (!e || e.pointerType !== 'touch') aim(0); });
+  s.addEventListener('pointerleave', function (e) { if (!e || e.pointerType !== 'touch') leave(); });
 }
 
 /* ---------- 4. Снег на слове «Маяк» — по рельефу букв ---------- */
