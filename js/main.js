@@ -3237,3 +3237,18 @@ land: {
     h.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') tog(e); });
   }
 })();
+
+/* ============ НОВОГОДНЕЕ ОФОРМЛЕНИЕ (слово владельца 01.12.2026) ============ */
+/* Сезон — с 15 декабря по 14 января включительно, по дате на устройстве посетителя; потом выключается само.
+   ?ny=1 — включить для превью, ?ny=0 — выключить. На страницах заказа, оплаты и документов не грузится.
+   Всё оформление — в js/ny.js и css/ny.css; вне сезона они не скачиваются вовсе. */
+(function () {
+  var q = '';
+  try { q = new URLSearchParams(location.search || '').get('ny') || ''; } catch (x) {}
+  var d = new Date(), m = d.getMonth() + 1, day = d.getDate();
+  var on = (m === 12 && day >= 15) || (m === 1 && day <= 14);
+  if (q === '1') on = true;
+  if (q === '0') on = false;
+  var skip = /^\/(checkout|pay|payment|payment-terms|anketa|account|offer|privacy|consent|cookie|mailing|legal|refund|terms|unsubscribe)(\/|$)/.test(location.pathname);
+  if (on && !skip) import('./ny.js').catch(function () {});
+})();

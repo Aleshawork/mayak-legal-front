@@ -1,0 +1,49 @@
+/* Новогоднее оформление (слово владельца 01.12.2026). Грузится только в сезон — см. NY в js/main.js.
+   Всё украшение — aria-hidden и без перехвата нажатий; исключение — лампочки гирлянды в шапке
+   (подсказка при наведении). */
+
+/* ---------- снег в луче ---------- */
+.ny-snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+
+/* ---------- гирлянда на маяке ---------- */
+.ny-lb{filter:drop-shadow(0 0 2.4px var(--c)) drop-shadow(0 0 5px var(--c));transform-box:fill-box;transform-origin:50% 50%;animation:ny-chase 2.4s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes ny-chase{0%,100%{opacity:1;transform:scale(1)}45%,60%{opacity:.3;transform:scale(.75)}}
+
+/* ---------- ёлка у маяка ---------- */
+.ny-tree{position:absolute;left:-36%;bottom:-2px;height:40%;width:auto;pointer-events:none;z-index:1}
+.ny-tree .ny-tl{animation:ny-tw 1.8s ease-in-out infinite;animation-delay:var(--d)}
+.ny-tree .ny-star{transform-origin:50% 50%;transform-box:fill-box;animation:ny-star 3.2s ease-in-out infinite}
+@keyframes ny-tw{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes ny-star{0%,100%{filter:drop-shadow(0 0 2px #FFD27A)}50%{filter:drop-shadow(0 0 7px #FFD27A)}}
+/* голубой снеговик — левее ёлки */
+.ny-sm{position:absolute;left:-60%;bottom:-2px;height:24%;width:auto;pointer-events:none;z-index:1}
+/* на телефоне подпись первого экрана идёт почти до края: ёлка вплотную к маяку, снеговик — у подножия маяка справа */
+@media (max-width:860px){.ny-tree{left:-24%;height:30%}.ny-sm{left:auto;right:-4%;height:17%;z-index:4}}
+
+/* ---------- снежная шапка на слове «Маяк» ---------- */
+.ny-cap{position:absolute;pointer-events:none;z-index:3;overflow:visible}
+
+/* ---------- гирлянда-сигнал под шапкой: азбука Морзе ---------- */
+.ny-garl{position:absolute;left:0;right:0;top:100%;height:22px;pointer-events:none;z-index:1;overflow:visible}
+.ny-garl svg{display:block;width:100%;height:22px;overflow:visible}
+.ny-garl .ny-gb{pointer-events:visiblePainted;cursor:help;transition:fill .25s,filter .25s}
+.ny-garl .ny-gb.on{filter:drop-shadow(0 0 3px rgba(255,190,80,.95)) drop-shadow(0 0 7px rgba(255,170,40,.6))}
+
+/* ---------- снежинки из символов сайта ---------- */
+.ny-flake{position:absolute;pointer-events:none;color:var(--beam,#E2A23B);opacity:.16;z-index:0;animation:ny-rot 60s linear infinite}
+@keyframes ny-rot{to{transform:rotate(360deg)}}
+.ny-host{position:relative}
+.ny-host>*:not(.ny-flake){position:relative;z-index:1}
+
+/* ---------- «Итог пути»: дом с огоньком в окне и венком ---------- */
+.tl-end .tl-dot .ny-house{width:30px;height:30px;display:block}
+.ny-house .ny-win{animation:ny-win 3s ease-in-out infinite}
+@keyframes ny-win{0%,100%{fill:#FFF1C9}50%{fill:#FFD27A}}
+
+/* ---------- 404 ---------- */
+.ny-404{display:flex;align-items:center;gap:10px;margin:-4px 0 18px;font-weight:600;color:var(--deep)}
+.ny-404 svg{width:26px;height:26px;flex:none;color:var(--beam,#E2A23B)}
+
+@media (prefers-reduced-motion:reduce){
+  .ny-lb,.ny-tree .ny-tl,.ny-tree .ny-star,.ny-flake,.ny-house .ny-win{animation:none!important}
+}
