@@ -2937,3 +2937,5 @@ li.inc-plus{list-style:none!important;margin:10px 0 4px!important;padding:8px 0 
 .fm-in li.inc-plus{margin-left:-18px!important}
 li.inc-plus:before,li.inc-plus i{display:none!important}
 li.inc-all span{font-weight:600}
+/* Переключатель вариантов проверки на телефоне: надпись по центру плашки (слово владельца 01.12) */
+@media (max-width:860px){.cmp-tabs button{display:flex;align-items:center;justify-content:center;text-align:center;padding:0 6px;min-width:0}}
