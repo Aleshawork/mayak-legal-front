@@ -120,8 +120,8 @@ function tree() {
 }
 
 /* ---------- 3а. Голубой снеговик в конце слова «Маяк» (слово владельца 01.12) ----------
-   Навёл курсор — маяк медленно наводит луч на снеговика, как прожектор: конец луча съезжает
-   и сходится на нём. Когда луч целиком на снеговике (и ещё чуть-чуть) — с носа падает морковка
+   Навёл курсор — маяк медленно наводит луч на снеговика, как прожектор: конец луча, круглый,
+   съезжает и сходится на нём. Когда луч целиком на снеговике (и ещё чуть-чуть) — с носа падает морковка
    и лежит на полу до перезагрузки страницы. Убрал курсор — луч так же медленно возвращается.
    Луч рисует js/main.js; сюда он отдаёт свои точки через window.mayakBeamFocus. */
 function snowman() {
@@ -170,15 +170,26 @@ function snowman() {
     if (to === 1 && !s.classList.contains('fell')) drop = setTimeout(function () { if (to === 1) s.classList.add('fell'); }, 250);   /* луч дошёл — и через миг морковка падает */
   }
   function aim(target) { clearTimeout(drop); from = k; to = target; t0 = performance.now() - (target === 1 ? 0 : 0); if (!raf) raf = requestAnimationFrame(tween); }
+  /* Луч при наведении — конус от фонаря с круглым концом: у фонаря узкий, к концу шире.
+     Плавно меняются направление, длина и ширина конца: из обычного луча (уходит за край экрана)
+     в пучок, который кончается кругом на снеговике. */
   window.mayakBeamFocus = function (pts, p) {
     if (k <= 0.001) return pts;
     var a = pts.split(' ').map(Number), hb = hero.getBoundingClientRect(), sb = s.getBoundingClientRect();
-    var tx = sb.left - hb.left + sb.width * 0.5, ty = sb.top - hb.top + sb.height * 0.52;
-    var dx = tx - p.x, dy = ty - p.y, D = Math.hypot(dx, dy) || 1, ux = dx / D, uy = dy / D;
-    var R = sb.height * 0.62, L = D + R * 0.35, sp = Math.atan2(R, L), c = Math.cos(sp), sn = Math.sin(sp);
-    var A = { x: ux * c - uy * sn, y: ux * sn + uy * c }, B = { x: ux * c + uy * sn, y: -ux * sn + uy * c };
-    var f = [p.x - uy * 3, p.y + ux * 3, p.x + A.x * L, p.y + A.y * L, p.x + B.x * L, p.y + B.y * L, p.x + uy * 3, p.y - ux * 3];
-    return a.map(function (v, i) { return (v + (f[i] - v) * k).toFixed(1); }).join(' ');
+    var mx = (a[2] + a[4]) / 2, my = (a[3] + a[5]) / 2;                                  /* обычный луч: середина дальнего края */
+    var L0 = Math.hypot(mx - p.x, my - p.y) || 1, W0 = Math.hypot(a[2] - a[4], a[3] - a[5]) / 2, A0 = Math.atan2(my - p.y, mx - p.x);
+    var tx = sb.left - hb.left + sb.width * 0.5, ty = sb.top - hb.top + sb.height * 0.5;   /* снеговик */
+    var L1 = Math.hypot(tx - p.x, ty - p.y) || 1, W1 = sb.height * 0.6, A1 = Math.atan2(ty - p.y, tx - p.x);
+    var dA = ((A1 - A0 + 3 * Math.PI) % (2 * Math.PI)) - Math.PI;
+    var A = A0 + dA * k, L = L0 + (L1 - L0) * k, W = W0 + (W1 - W0) * k;
+    var ux = Math.cos(A), uy = Math.sin(A), nx = -uy, ny = ux, cx = p.x + ux * L, cy = p.y + uy * L;
+    var out = [p.x + nx * 3, p.y + ny * 3, cx + nx * W, cy + ny * W];
+    for (var j = 1; j < 24; j++) {                                                     /* полукруг на дальнем конце */
+      var t = Math.PI / 2 - Math.PI * j / 24, c = Math.cos(t), sn = Math.sin(t);
+      out.push(cx + (ux * c + nx * sn) * W, cy + (uy * c + ny * sn) * W);
+    }
+    out.push(cx - nx * W, cy - ny * W, p.x - nx * 3, p.y - ny * 3);
+    return out.map(function (v) { return v.toFixed(1); }).join(' ');
   };
   function enter(e) {
     clearTimeout(back); aim(1);
