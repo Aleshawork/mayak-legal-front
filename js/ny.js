@@ -137,37 +137,53 @@ function snowman() {
   host.appendChild(s);
 }
 
-/* ---------- 4. Снежная шапка на слове «Маяк» ---------- */
+/* ---------- 4. Снег на слове «Маяк» — по рельефу букв ---------- */
+/* Верхний край каждой буквы шрифта Onest 800, снят по пикселям 01.12: l — отступ чернил от левого края
+   буквы, w — ширина чернил, p — высота верхнего края над базовой линией в 49 точках (всё в долях кегля). */
+var GLYPH_TOP = {"М":{"l":0.086,"w":0.684,"p":[0.706,0.708,0.708,0.708,0.708,0.708,0.708,0.708,0.708,0.708,0.686,0.66,0.636,0.606,0.582,0.556,0.53,0.506,0.48,0.456,0.426,0.402,0.376,0.35,0.326,0.336,0.362,0.388,0.412,0.442,0.468,0.494,0.518,0.544,0.57,0.596,0.624,0.65,0.676,0.702,0.708,0.708,0.708,0.708,0.708,0.708,0.708,0.708,0.708]},"а":{"l":0.05,"w":0.438,"p":[0.178,0.216,0.232,0.426,0.442,0.458,0.466,0.478,0.486,0.492,0.498,0.502,0.506,0.51,0.514,0.518,0.52,0.524,0.526,0.528,0.528,0.53,0.532,0.532,0.532,0.532,0.532,0.532,0.532,0.532,0.53,0.53,0.528,0.526,0.522,0.52,0.516,0.512,0.506,0.5,0.492,0.486,0.474,0.466,0.45,0.436,0.412,0.384,0.312]},"я":{"l":0.036,"w":0.43,"p":[0.004,0.016,0.412,0.438,0.458,0.468,0.48,0.486,0.494,0.498,0.504,0.508,0.512,0.514,0.516,0.518,0.52,0.522,0.524,0.524,0.526,0.526,0.526,0.526,0.526,0.528,0.528,0.528,0.528,0.528,0.528,0.528,0.528,0.528,0.528,0.528,0.528,0.528,0.528,0.528,0.528,0.528,0.528,0.528,0.528,0.528,0.528,0.528,0.528]},"к":{"l":0.068,"w":0.442,"p":[0.528,0.528,0.528,0.528,0.528,0.528,0.528,0.528,0.528,0.528,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.312,0.326,0.338,0.352,0.364,0.378,0.394,0.404,0.42,0.434,0.446,0.46,0.472,0.486,0.5,0.512,0.526,0.528,0.528,0.528,0.528,0.528,0.528,0.528,0.528,0.528,0.528,0.018,0.002]}};
 function snowCaps() {
   var word = $('.hero .word'); if (!word) return;
   var tn = word.firstChild; if (!tn || tn.nodeType !== 3) return;
-  var caps = [];
+  var layer = null;
   function place() {
-    caps.forEach(function (c) { c.remove(); }); caps = [];
-    var cs = getComputedStyle(word), fs = parseFloat(cs.fontSize);
-    var cv = document.createElement('canvas').getContext('2d'); cv.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
-    /* базовая линия — по пустому inline-block в строке: его низ стоит ровно на ней */
+    if (layer) layer.remove();
+    var fs = parseFloat(getComputedStyle(word).fontSize);
     var probe = document.createElement('span'); probe.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
     word.insertBefore(probe, tn.nextSibling);
-    var wr = word.getBoundingClientRect(), base = probe.getBoundingClientRect().bottom; probe.remove();
-    var text = tn.textContent;
+    var wr = word.getBoundingClientRect(), base = probe.getBoundingClientRect().bottom - wr.top; probe.remove();
+    layer = hide(svgEl('svg', { width: wr.width, height: wr.height, 'class': 'ny-cap' }));
+    layer.style.cssText = 'left:0;top:0;overflow:visible';
+    var text = tn.textContent, T = 0.072, N;
     for (var i = 0; i < text.length; i++) {
-      if (!text[i].trim()) continue;
+      var g = GLYPH_TOP[text[i]]; if (!g) continue;
       var r = document.createRange(); r.setStart(tn, i); r.setEnd(tn, i + 1);
-      var b = r.getBoundingClientRect(), m = cv.measureText(text[i]);
-      /* верх самой буквы: высота прописной и строчной у шрифта Onest (замер 01.12: 0.707 и 0.53 кегля) — метрики холста врут на этом шрифте */
-      var inkTop = base - fs * (/[А-ЯЁA-Z]/.test(text[i]) ? 0.707 : 0.53);
-      var inkW = Math.max(m.actualBoundingBoxRight + m.actualBoundingBoxLeft, b.width * 0.6);
-      var inkL = b.left - wr.left - (m.actualBoundingBoxLeft || 0);
-      var h = fs * 0.14, w = inkW * 1.08;
-      var s = hide(svgEl('svg', { viewBox: '0 0 100 24', preserveAspectRatio: 'none', 'class': 'ny-cap' }));
-      /* сугроб: волнистый верх, ровный низ ложится на букву, справа капля */
-      var seed = (i * 37) % 11;
-      svgEl('path', { d: 'M1 21 C2 12 9 9 16 10 C20 4 30 3 36 7 C42 2 ' + (52 + seed) + ' 2 ' + (58 + seed) + ' 7 C66 3 78 5 82 10 C90 8 98 12 99 21 C92 22.5 86 21.5 80 22 C76 23 76 27 72 26.5 C69 26 70 22.5 66 22 C46 21 20 23 1 21 Z',
-                       fill: '#FFFFFF', stroke: '#C9DBE6', 'stroke-width': '1.1', 'vector-effect': 'non-scaling-stroke' }, s);
-      s.style.cssText = 'left:' + (inkL - (w - inkW) / 2).toFixed(1) + 'px;top:' + (inkTop - wr.top - h * 0.8).toFixed(1) + 'px;width:' + w.toFixed(1) + 'px;height:' + h.toFixed(1) + 'px';
-      word.appendChild(s); caps.push(s);
+      var x0 = r.getBoundingClientRect().left - wr.left + g.l * fs, p = g.p; N = p.length - 1;
+      var dx = g.w / N, run = [];
+      /* толщина снега: на ровном — полная, на крутом склоне — сходит на нет; у земли снега нет */
+      var th = p.map(function (y, k) {
+        var sl = Math.abs((p[Math.min(N, k + 1)] - p[Math.max(0, k - 1)]) / (2 * dx));
+        return y > 0.25 ? T * Math.max(0, 1 - sl / 1.3) * (0.85 + 0.3 * Math.abs(Math.sin(i * 7 + k * 1.7))) : 0;
+      });
+      for (var k = 0; k <= N + 1; k++) {
+        if (k <= N && th[k] > 0.006) { run.push(k); continue; }
+        if (run.length > 2) drawRun(run, p, th, x0, dx, fs, base);
+        run = [];
+      }
     }
+    word.appendChild(layer);
+  }
+  function drawRun(run, p, th, x0, dx, fs, base) {
+    var X = function (k) { return x0 + k * dx * fs; }, Y = function (v) { return base - v * fs; };
+    var a = run[0], z = run[run.length - 1], d = 'M' + X(a - 0.6).toFixed(1) + ' ' + Y(p[a] - 0.01).toFixed(1);
+    /* верх сугроба: сглаженная кривая над краем буквы, с небольшим свесом по краям */
+    for (var j = 0; j < run.length; j++) {
+      var k = run[j], top = p[k] + th[k];
+      if (j > 0 && j < run.length - 1) top = (p[k - 1] + th[k - 1] + 2 * top + p[k + 1] + th[k + 1]) / 4;
+      d += ' L' + X(k).toFixed(1) + ' ' + Y(top).toFixed(1);
+    }
+    d += ' L' + X(z + 0.6).toFixed(1) + ' ' + Y(p[z] - 0.01).toFixed(1);
+    for (var q = run.length - 1; q >= 0; q--) d += ' L' + X(run[q]).toFixed(1) + ' ' + Y(p[run[q]] - 0.012).toFixed(1);   /* низ лежит на букве */
+    svgEl('path', { d: d + ' Z', fill: '#FFFFFF', stroke: '#C9DBE6', 'stroke-width': 1.1, 'stroke-linejoin': 'round' }, layer);
   }
   var t, go = function () { try { place(); } catch (x) {} };
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(go);
