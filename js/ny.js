@@ -169,6 +169,7 @@ function snowCaps() {
         if (run.length > 2) drawRun(run, p, th, x0, dx, fs, base);
         run = [];
       }
+      drift(p, x0, dx, fs, base);
     }
     word.appendChild(layer);
   }
@@ -184,6 +185,23 @@ function snowCaps() {
     d += ' L' + X(z + 0.6).toFixed(1) + ' ' + Y(p[z] - 0.01).toFixed(1);
     for (var q = run.length - 1; q >= 0; q--) d += ' L' + X(run[q]).toFixed(1) + ' ' + Y(p[run[q]] - 0.012).toFixed(1);   /* низ лежит на букве */
     svgEl('path', { d: d + ' Z', fill: '#FFFFFF', stroke: '#C9DBE6', 'stroke-width': 1.1, 'stroke-linejoin': 'round' }, layer);
+  }
+  /* сугроб в выемке: внутри «М» между ножками и в развилке «к» снег копится на дне */
+  function drift(p, x0, dx, fs, base) {
+    var N = p.length - 1, X = function (k) { return x0 + k * dx * fs; }, Y = function (v) { return base - v * fs; };
+    for (var m = 2; m < N - 1; m++) {
+      if (!(p[m] <= p[m - 1] && p[m] <= p[m + 1]) || p[m] < 0.25) continue;
+      var lMax = Math.max.apply(null, p.slice(0, m)), rMax = Math.max.apply(null, p.slice(m + 1));
+      var depth = Math.min(lMax, rMax) - p[m]; if (depth < 0.12) continue;
+      var level = p[m] + Math.min(0.14, depth * 0.45), a = m, z = m;
+      while (a > 0 && p[a - 1] < level) a--;
+      while (z < N && p[z + 1] < level) z++;
+      var xa = X(a - (level - p[a]) / Math.max(1e-3, p[a - 1] - p[a])), xz = X(z + (level - p[z]) / Math.max(1e-3, p[z + 1] - p[z]));
+      var d = 'M' + xa.toFixed(1) + ' ' + Y(level).toFixed(1) + ' Q' + ((xa + xz) / 2).toFixed(1) + ' ' + Y(level + 0.03).toFixed(1) + ' ' + xz.toFixed(1) + ' ' + Y(level).toFixed(1);
+      for (var q = z; q >= a; q--) d += ' L' + X(q).toFixed(1) + ' ' + Y(p[q] - 0.012).toFixed(1);
+      svgEl('path', { d: d + ' Z', fill: '#FFFFFF', stroke: '#C9DBE6', 'stroke-width': 1.1, 'stroke-linejoin': 'round' }, layer);
+      m = z;
+    }
   }
   var t, go = function () { try { place(); } catch (x) {} };
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(go);
