@@ -100,25 +100,6 @@ function lighthouseGarland() {
   });
 }
 
-/* ---------- 3. Украшенная ёлочка рядом с маяком ---------- */
-function tree() {
-  var host = document.getElementById('heroLh'); if (!host) return;
-  var s = hide(svgEl('svg', { viewBox: '0 0 60 92', 'class': 'ny-tree' }));
-  svgEl('rect', { x: 26.5, y: 78, width: 7, height: 10, rx: 1.5, fill: '#7A4A27' }, s);
-  svgEl('path', { d: 'M30 6 L44 30 H38 L50 50 H42 L56 80 H4 L18 50 H10 L22 30 H16 Z', fill: '#1E6B4A' }, s);
-  svgEl('path', { d: 'M30 6 L44 30 H38 L50 50 H42 L56 80 H30 Z', fill: '#185A3E' }, s);
-  /* мишура */
-  svgEl('path', { d: 'M20 34 Q31 40 41 33 M14 56 Q30 63 46 55', fill: 'none', stroke: '#F2C063', 'stroke-width': '1.4', 'stroke-linecap': 'round' }, s);
-  /* игрушки и огоньки */
-  var balls = [[24, 26, '#FF5A4E'], [36, 42, '#6FB8FF'], [20, 46, '#FFB43A'], [40, 66, '#FF5A4E'], [18, 70, '#7FE0A0'], [30, 58, '#FFF1C9'], [32, 30, '#FFF1C9'], [28, 72, '#FFB43A']];
-  balls.forEach(function (b, i) {
-    var c = svgEl('circle', { cx: b[0], cy: b[1], r: i < 5 ? 3.1 : 2.2, fill: b[2], 'class': 'ny-tl' }, s);
-    c.style.setProperty('--d', (i * 0.23).toFixed(2) + 's');
-  });
-  svgEl('path', { d: 'M30 0 L32.4 5 L37.8 5.6 L33.8 9.2 L35 14.6 L30 11.8 L25 14.6 L26.2 9.2 L22.2 5.6 L27.6 5 Z', fill: '#FFC94D', 'class': 'ny-star' }, s);
-  host.appendChild(s);
-}
-
 /* ---------- 3а. Голубой снеговик в конце слова «Маяк» (слово владельца 01.12) ----------
    Навёл курсор — маяк медленно наводит луч на снеговика, как прожектор: конец луча, круглый,
    съезжает и сходится на нём. Когда луч целиком на снеговике (и ещё чуть-чуть) — с носа падает морковка
@@ -373,6 +354,6 @@ function page404() {
   h2.insertAdjacentElement('afterend', p);
 }
 
-[snowInBeam, lighthouseGarland, tree, snowman, snowCaps, headerGarland, flakes, pathHouse, page404].forEach(function (f) {
+[snowInBeam, lighthouseGarland, snowman, snowCaps, headerGarland, flakes, pathHouse, page404].forEach(function (f) {
   try { f(); } catch (e) { if (window.console) console.warn('ny:', f.name, e); }   /* украшение не должно ронять сайт */
 });
