@@ -489,7 +489,8 @@ var pending=null, packRef=null;
 
 function incList(items,cls){
   return '<ul class="'+cls+'">'+items.map(function(x,i){
-    if(x&&typeof x==='object'&&x.sub) return '<li class="has-sub">'+esc(x.t)+incList(x.sub,'sub2')+'</li>'+(i<items.length-1?'<li class="inc-plus">Дополнительно:</li>':'');   /* слово владельца 25.11: что добавляет тариф — под чертой */
+    /* слово владельца 25.11: что добавляет тариф — под чертой; 02.12: перечень предыдущей проверки не показываем, только «Всё из …» */
+    if(x&&typeof x==='object'&&x.sub) return '<li class="has-sub">'+esc(x.t)+'</li>'+(i<items.length-1?'<li class="inc-plus">Дополнительно:</li>':'');
     return '<li>'+esc(x)+'</li>';
   }).join('')+'</ul>';
 }

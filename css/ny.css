@@ -39,3 +39,10 @@
 @media (prefers-reduced-motion:reduce){
   .ny-lb,.ny-flake,.ny-house .ny-win{animation:none!important}
 }
+
+/* ---------- выпадающее меню «Услуги и цены» — ниже гирлянды (слово владельца 02.12) ----------
+   Живёт здесь, в новогоднем файле: 15 января уходит вместе с украшениями. */
+@media (min-width:861px){
+  .head .nav-drop .drop{top:calc(100% + 38px);z-index:3}
+  .head .nav-drop .drop::before{content:'';position:absolute;left:0;right:0;top:-38px;height:38px}   /* мостик: курсор не теряет меню по пути вниз */
+}
