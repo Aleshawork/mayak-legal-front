@@ -370,6 +370,127 @@ const IMAGES = {
    "5-10-5"
   ]
  },
+ "kupili-kvartiru-propisan-byvshij-muzh": {
+  "cover": "6-1-cover",
+  "cards": [
+   "6-1"
+  ]
+ },
+ "garri-potter-chulan-i-prava-rebenka": {
+  "cover": null,
+  "cards": [
+   "6-2"
+  ]
+ },
+ "kupili-by-kvartiru-s-neuzakonennoy-pereplanirovkoj": {
+  "cover": null,
+  "cards": [
+   "6-4"
+  ]
+ },
+ "kvartirnyj-vopros-tolko-isportil-ih": {
+  "cover": null,
+  "cards": [
+   "6-5"
+  ]
+ },
+ "yumor-balkon-i-obremeneniya": {
+  "cover": null,
+  "cards": [
+   "6-6"
+  ]
+ },
+ "opeka-propiska-rebenka-prodazha-kvartiry": {
+  "cover": null,
+  "cards": [
+   "6-7"
+  ]
+ },
+ "moskva-slezam-ne-verit-chuzhaya-kvartira": {
+  "cover": null,
+  "cards": [
+   "6-8"
+  ]
+ },
+ "chernaya-pyatnitsa-skidka-na-kvartiru": {
+  "cover": null,
+  "cards": [
+   "6-9"
+  ]
+ },
+ "dom-mechty-barbi-pereplanirovka": {
+  "cover": null,
+  "cards": [
+   "6-10"
+  ]
+ },
+ "semejnaya-ipoteka-na-vtorichke-2026": {
+  "cover": null,
+  "cards": [
+   "6-11-1",
+   "6-11-2"
+  ]
+ },
+ "otkaz-banka-v-ipoteke-zadatok": {
+  "cover": "7-1-cover",
+  "cards": [
+   "7-1"
+  ]
+ },
+ "gosting-prodavca-avans": {
+  "cover": null,
+  "cards": [
+   "7-2"
+  ]
+ },
+ "avans-ili-zadatok-chto-peredavali": {
+  "cover": null,
+  "cards": [
+   "7-4"
+  ]
+ },
+ "zadatku-bolshe-dvuh-tysyach-let": {
+  "cover": null,
+  "cards": [
+   "7-5"
+  ]
+ },
+ "yumor-vajb-nedeli-prodavca": {
+  "cover": null,
+  "cards": [
+   "7-6"
+  ]
+ },
+ "s-dnem-yurista-pochemu-my-sdelali-mayak": {
+  "cover": null,
+  "cards": [
+   "7-7"
+  ]
+ },
+ "malchishnik-v-vegase-zadatok": {
+  "cover": null,
+  "cards": [
+   "7-8"
+  ]
+ },
+ "zadatok-mif-dvojnoy-vozvrat": {
+  "cover": null,
+  "cards": [
+   "7-9"
+  ]
+ },
+ "yumor-yurist-v-otpuske": {
+  "cover": null,
+  "cards": [
+   "7-10"
+  ]
+ },
+ "nalog-na-kvartiru-rost-ne-bolee-10-procentov": {
+  "cover": null,
+  "cards": [
+   "7-11"
+  ]
+ },
  "nalogovyj-vychet-pri-pokupke-kvartiry": {
   "cover": null,
   "cards": [
