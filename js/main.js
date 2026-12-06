@@ -463,6 +463,7 @@ function closeModal(){
     return;
   }
   docBack=null;
+  if(ownState&&ownState.timer){ clearTimeout(ownState.timer); ownState.timer=null; }   /* услуга 4 (1307, П1): закрыли — автоперехода нет */
   document.body.classList.remove('mopen');
   document.querySelectorAll('.modal').forEach(function(m){ m.classList.remove('on'); m.setAttribute('aria-hidden','true'); });
   if(lastFocus&&lastFocus.focus) lastFocus.focus();
@@ -569,6 +570,8 @@ function svcSoon(k){ var m=window.MAYAK; return !!(m&&m.services&&m.services[k]&
 function openForm(kind,key){
   if((kind==='svc'||kind==='packsvc')&&svcSoon(key)) return;
   var m=document.getElementById('formModal'), f=document.getElementById('mForm'); if(!m||!f) return;
+  /* услуга 4 (1307, П1): дело уже заведено — форму не пересобираем: тот же файл, исход и «Оплатить», нового дела нет */
+  if(kind==='svc'&&key===OWN_SKU&&ownState&&ownState.caseId&&pending&&pending.key===OWN_SKU){ openModal(m); return; }
   var cfg, title, sub, price=0, ptxt='', svcName='';
   packRef=null;
   if(kind==='pack'){
@@ -1813,12 +1816,16 @@ function adFromQuery(){
   /* Кнопки «Заказать» в письме разбора: /property/?zakaz=obj-fast|obj-deep|obj-full&ref=…&src=listing[&kn=…].
      Выбираем тариф, прокручиваем к проверке объекта и открываем форму с подставленным номером. */
   var zk=q.get('zakaz');
-  if(['obj-fast','obj-deep','obj-full'].indexOf(zk)<0) zk=null;
+  if(['obj-fast','obj-deep','obj-full',OWN_SKU].indexOf(zk)<0) zk=null;   /* obj-own — из писем приёмной (fn-dd-intake/письма.py) */
   if(!kn&&!zk) return;
   var btn=document.querySelector('[data-tiers="obj"]')||document.querySelector('[data-form="svc"][data-svc="obj-fast"]');
   var hook=btn&&(btn.closest('article,.card')||btn);
   if(hook&&hook.scrollIntoView) hook.scrollIntoView({block:'center',behavior:REDUCE?'auto':'smooth'});
-  if(zk&&SVC[zk]&&document.getElementById('formModal')) setTimeout(function(){ openForm('svc',zk); },REDUCE?50:700);
+  if(zk&&SVC[zk]&&document.getElementById('formModal')) setTimeout(function(){
+    if(zk===OWN_SKU){   /* письмо приёмной: карточка «Проверки выписки» раскрывается сама (каталог к этому времени уже отрисован) */
+      var tg=document.querySelector('[data-own-toggle][aria-controls="ownRowCard"]')||document.querySelector('[data-own-toggle]');
+      var ob=tg&&document.getElementById(tg.getAttribute('aria-controls')); if(ob&&ob.hidden){ ob.hidden=false; tg.setAttribute('aria-expanded','true'); } }
+    openForm('svc',zk); },REDUCE?50:700);
 }
 
 /* ============ МЕТКИ РЕКЛАМЫ (utm) ============ */
@@ -2094,7 +2101,8 @@ document.addEventListener('submit',function(e){
               if(ownState.timer){ clearTimeout(ownState.timer); ownState.timer=null; }
               proceed(r.caseId,r.consent,r.own); }); }
           /* «годна» — ещё и сам переход через OWN_GO_MS, без текста об отсчёте (п. 3); «давняя» — только кнопка */
-          if(r.own.code==='годна'){
+          var fmOn=document.getElementById('formModal'); fmOn=!!(fmOn&&fmOn.classList.contains('on'));   /* форму закрыли во время опознания — отсчёта нет (1307, П1) */
+          if(r.own.code==='годна'&&fmOn){
             var tk=setTimeout(function(){
               var fm=document.getElementById('formModal');
               if(ownState&&ownState.timer===tk&&ownState.ready&&fm&&fm.classList.contains('on')) proceed(r.caseId,r.consent,r.own);
@@ -3267,6 +3275,12 @@ land: {
   var li = function (x) { var all = /^Всё из /.test(x);   /* слово владельца 25.11: «Всё из…» — первой, ниже под чертой то, что добавляет тариф */
       return '<li' + (all ? ' class="inc-all"' : '') + '><i class="ph-bold ph-check"></i><span>' + x + '</span></li>' + (all ? '<li class="inc-plus">Дополнительно:</li>' : ''); };
   var ARR = '<span class="ar"><i class="ph ph-arrow-right"></i></span>';
+  /* услуга 4 (решение 1367): кнопка «Есть своя выписка» и скрытая карточка — одна разметка для каталога и таблицы */
+  function ownToggle(cid) { return '<button class="btn b2 b-sm own-tg" type="button" data-own-toggle aria-expanded="false" aria-controls="' + cid + '">Есть своя выписка</button>'; }
+  function ownCard(cid) { var ow = C.services['obj-own'];
+    return '<div class="own-card" id="' + cid + '" hidden><p><b>' + ow.title + '</b></p><p class="small">' + ow.hint + '</p>' +
+      '<div class="meta"><span>Срок <b data-own="t">' + ow.time + '</b></span><span>Цена <b data-own="p">' + ow.priceText + '</b></span></div>' +
+      '<button class="btn b1 b-sm" type="button" data-form="svc" data-svc="obj-own">Оформить' + ARR + '</button></div>'; }
   function rowBody(id) {
     var s = C.services[id]; if (!s) return '';
     var h = '<div class="in">';
@@ -3281,10 +3295,8 @@ land: {
       var ow = C.services['obj-own'];   /* услуга 4: тексты Т1, Т2 — в каталоге, дословно по контракту */
       var own = ow && !ow.soon;         /* решение 1367: карточка скрыта, рядом с «Оформить проверку» — кнопка «Есть своя выписка» */
       h += (own ? '<div class="own-btns">' : '') + '<button class="btn b-amber b-sm" type="button" data-form="svc" data-svc="obj-deep">Оформить проверку' + ARR + '</button>' +
-        (own ? '<button class="btn b2 b-sm own-tg" type="button" data-own-toggle aria-expanded="false" aria-controls="ownRowCard">Есть своя выписка</button></div>' : '');
-      if (own) h += '<div class="own-card" id="ownRowCard" hidden><p><b>' + ow.title + '</b></p><p class="small">' + ow.hint + '</p>' +
-        '<div class="meta"><span>Срок <b data-own="t">' + ow.time + '</b></span><span>Цена <b data-own="p">' + ow.priceText + '</b></span></div>' +
-        '<button class="btn b1 b-sm" type="button" data-form="svc" data-svc="obj-own">Оформить' + ARR + '</button></div>';
+        (own ? ownToggle('ownRowCard') + '</div>' : '');
+      if (own) h += ownCard('ownRowCard');
       return h + '</div>';
     }
     h += '<div class="meta"><span>Срок <b>' + s.time + '</b></span><span>Цена <b>' + s.priceText + '</b></span></div><ul>' + s.inc.map(li).join('') + '</ul>';
@@ -3293,6 +3305,8 @@ land: {
     if (s.soon) return h + '<button class="btn b-amber b-sm is-soon" type="button" disabled aria-disabled="true">Скоро</button></div>';
     return h + '<button class="btn b-amber b-sm" type="button" data-form="svc" data-svc="' + id + '">' + (id === 'consult' ? 'Записаться' : id === 'ad' ? 'Проверить бесплатно' : 'Оформить') + ARR + '</button></div>';
   }
+  $$('[data-own-slot]').forEach(function (el, i) { var ow = C.services['obj-own']; if (!ow || ow.soon) return;   /* таблица на /property/ (решение 1368) */
+    el.innerHTML = ownToggle('ownSlotCard' + i) + ownCard('ownSlotCard' + i); });
   $$('.row[data-svc]').forEach(function (row) {
     var b = $('.row-b > div', row); if (b && !b.innerHTML.trim()) b.innerHTML = rowBody(row.dataset.svc);
     var hd = $('.row-h', row);

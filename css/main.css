@@ -2991,4 +2991,9 @@ dd.own-bad{color:#8E2E24}
 .own-tg:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
 .own-btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .tiers-own{margin-top:14px}
+.own-slot{margin-top:16px}
+.own-slot .own-card{margin-top:12px}
+.x .own-slot .meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14.4px;color:var(--soft)}   /* как строка «Срок · Цена» в каталоге */
+.x .own-slot .meta b{color:var(--ink)}
+.x .row-b li.inc-plus{display:block}   /* «Дополнительно:» — заголовок списка, не пункт: без колонки значка (решение 1368) */
 @media (prefers-reduced-motion:reduce){.own-tg:after{transition:none}}
