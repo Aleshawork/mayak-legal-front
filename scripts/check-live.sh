@@ -24,7 +24,9 @@ JS=$(curl -fsS --max-time 60 "${SITE}${ASSET}") || { echo "Скрипт не с�
 
 echo "голова main на GitHub: ${HEAD_LOCAL}"
 echo "скрипт на бою:         ${ASSET} ($(printf '%s' "${JS}" | wc -c | tr -d ' ') байт)"
-if printf '%s' "${JS}" | grep -qF -- "${MARK}"; then
+# без конвейера: при pipefail grep -q, выйдя на первом совпадении, обрывал printf (SIGPIPE, 141)
+# и давал ложное «старая сборка» (решение 1371, § 2, п. 1)
+if grep -qF -- "${MARK}" <<< "${JS}"; then
   echo "СТРОКА ЕСТЬ: «${MARK}» — на бою новая сборка"
   exit 0
 fi
