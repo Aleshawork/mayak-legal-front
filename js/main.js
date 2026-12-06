@@ -635,7 +635,7 @@ function tiersModalEl(){
   m=document.createElement('div'); m.className='modal wide tiers-modal'; m.id='tiersModal'; m.setAttribute('aria-hidden','true');
   m.innerHTML='<div class="modal-in" role="dialog" aria-modal="true" aria-labelledby="tmT">'+
     '<button class="modal-x" data-close type="button" aria-label="Закрыть"><svg width="13" height="13" viewBox="0 0 13 13"><path d="M1 1l11 11M12 1L1 12" stroke="#0D3B54" stroke-width="1.6" stroke-linecap="round"/></svg></button>'+
-    '<h3 id="tmT"></h3><div class="tiers" id="tmB"></div></div>';
+    '<h3 id="tmT"></h3><div id="tmTg"></div><div class="tiers" id="tmB"></div><div class="tiers tiers-own" id="tmOwn" hidden></div></div>';
   document.body.appendChild(m); return m;
 }
 function ownTierHtml(){
@@ -665,7 +665,11 @@ function openTiers(id){
       '<div class="tier-sec">'+(d.o&&d.o.length?'<div class="fm-t">Не входит</div>'+incList(d.o,'fm-out'):'')+'</div>'+
       '<button class="btn '+(k===t.best?'b-amber':'b1')+' tier-go" type="button" data-form="svc" data-svc="'+k+'">Оформить · '+esc(s.p)+ARR+'</button>'+
     '</div>';
-  }).join('')+(id==='obj'?ownTierHtml():'');
+  }).join('');
+  /* услуга 4 (решение 1367): карточка скрыта, раскрывает её кнопка «Есть своя выписка» рядом с заголовком */
+  var own=id==='obj'?ownTierHtml():'', ob=document.getElementById('tmOwn');
+  document.getElementById('tmTg').innerHTML=own?'<button class="btn b2 own-tg" type="button" data-own-toggle aria-expanded="false" aria-controls="tmOwn">Есть своя выписка</button>':'';
+  ob.innerHTML=own; ob.hidden=true;
   openModal(m); m.querySelector('.modal-in').scrollTop=0;
 }
 
@@ -1191,6 +1195,12 @@ function ownShow(f,o){
   box.innerHTML=(o.text?'<p>'+esc(o.text)+'</p>':'')+(o.open?'':'<p class="own-pay">'+esc(o.pay)+'</p>');
   box.hidden=false;
 }
+document.addEventListener('click',function(e){   /* «Есть своя выписка» (решение 1367): раскрыть или свернуть карточку услуги 4 */
+  var b=e.target.closest('[data-own-toggle]'); if(!b) return;
+  var box=document.getElementById(b.getAttribute('aria-controls')); if(!box) return;
+  var open=box.hidden; box.hidden=!open; b.setAttribute('aria-expanded',open?'true':'false');
+  if(open&&box.scrollIntoView) box.scrollIntoView({block:'nearest',behavior:REDUCE?'auto':'smooth'});
+});
 (function ownPrice(){
   if(!window.fetch||typeof ESTATE_API!=='string') return;
   if(!document.querySelector('[data-tiers="obj"],.row[data-svc="obj"],[data-svc="obj-own"]')) return;   /* цена нужна только там, где есть карточка */
@@ -3268,9 +3278,11 @@ land: {
           '<b>' + t.tierName + '</b><span class="tp">' + t.priceText + '</span><small>' + t.time + '</small></button>';
       });
       h += '</div><ul class="tier-inc">' + C.services['obj-deep'].inc.map(li).join('') + '</ul>';
-      h += '<button class="btn b-amber b-sm" type="button" data-form="svc" data-svc="obj-deep">Оформить проверку' + ARR + '</button>';
       var ow = C.services['obj-own'];   /* услуга 4: тексты Т1, Т2 — в каталоге, дословно по контракту */
-      if (ow && !ow.soon) h += '<div class="own-card"><p><b>' + ow.title + '</b></p><p class="small">' + ow.hint + '</p>' +
+      var own = ow && !ow.soon;         /* решение 1367: карточка скрыта, рядом с «Оформить проверку» — кнопка «Есть своя выписка» */
+      h += (own ? '<div class="own-btns">' : '') + '<button class="btn b-amber b-sm" type="button" data-form="svc" data-svc="obj-deep">Оформить проверку' + ARR + '</button>' +
+        (own ? '<button class="btn b2 b-sm own-tg" type="button" data-own-toggle aria-expanded="false" aria-controls="ownRowCard">Есть своя выписка</button></div>' : '');
+      if (own) h += '<div class="own-card" id="ownRowCard" hidden><p><b>' + ow.title + '</b></p><p class="small">' + ow.hint + '</p>' +
         '<div class="meta"><span>Срок <b data-own="t">' + ow.time + '</b></span><span>Цена <b data-own="p">' + ow.priceText + '</b></span></div>' +
         '<button class="btn b1 b-sm" type="button" data-form="svc" data-svc="obj-own">Оформить' + ARR + '</button></div>';
       return h + '</div>';
