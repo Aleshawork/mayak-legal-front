@@ -14,6 +14,14 @@ function svgEl(tag, attrs, parent) {
   if (parent) parent.appendChild(e);
   return e;
 }
+/* Пауза на прокрутке (решение 1372): пока страница прокручивается и ещё 200 мс после — гирлянды, снег
+   и прочие анимации оформления стоят; так прокрутка не делит кадр с перерисовкой украшений. */
+var SCROLLING = false, scrollT = 0;
+window.addEventListener('scroll', function () {
+  if (!SCROLLING) { SCROLLING = true; document.documentElement.classList.add('ny-scrolling'); }
+  clearTimeout(scrollT);
+  scrollT = setTimeout(function () { SCROLLING = false; document.documentElement.classList.remove('ny-scrolling'); }, 200);
+}, { passive: true });
 function hide(el) { el.setAttribute('aria-hidden', 'true'); el.setAttribute('focusable', 'false'); return el; }
 
 /* ---------- 1. Снег в луче маяка (первый экран главной) ---------- */
@@ -65,7 +73,7 @@ function snowInBeam() {
     if (window.__nyDust) window.__nyDust(ctx, move);   /* пыль в сфокусированном луче (снеговик) */
     ctx.restore();
   }
-  function loop() { draw(true); raf = run ? requestAnimationFrame(loop) : 0; }
+  function loop() { if (!SCROLLING) draw(true); raf = run ? requestAnimationFrame(loop) : 0; }
   function start() { if (REDUCE || run) return; run = true; raf = requestAnimationFrame(loop); }
   function stop() { run = false; if (raf) cancelAnimationFrame(raf); raf = 0; }
   size(); draw(false);
@@ -87,6 +95,13 @@ function lighthouseGarland() {
   /* башня — трапеция: верх y≈84 (x 88.6–117.5), низ y≈169 (x 77–128.5); четыре витка сверху вниз */
   var turns = [[87, 92, 120, 104], [84, 114, 123, 127], [81, 137, 126, 150], [78, 159, 128, 168]];
   var cols = ['#FFB43A', '#FFF1C9', '#FF5A4E', '#FFB43A', '#7FE0A0', '#FFF1C9', '#6FB8FF'];
+  /* мягкое свечение — радиальный градиент на цвет, задан один раз (вместо filter: drop-shadow, решение 1372) */
+  var defs = svgEl('defs', {}, g), gid = {};
+  cols.forEach(function (c) { if (gid[c]) return; gid[c] = 'nyLbG' + Object.keys(gid).length;
+    var rg = svgEl('radialGradient', { id: gid[c] }, defs);
+    svgEl('stop', { offset: '0', 'stop-color': c, 'stop-opacity': '.85' }, rg);
+    svgEl('stop', { offset: '.45', 'stop-color': c, 'stop-opacity': '.35' }, rg);
+    svgEl('stop', { offset: '1', 'stop-color': c, 'stop-opacity': '0' }, rg); });
   var n = 0;
   turns.forEach(function (t) {
     var x1 = t[0], y1 = t[1], x2 = t[2], y2 = t[3], cx = (x1 + x2) / 2, cy = (y1 + y2) / 2 + 5;
@@ -94,8 +109,10 @@ function lighthouseGarland() {
     for (var i = 1; i < 8; i++) {
       var u = i / 8, x = (1 - u) * (1 - u) * x1 + 2 * (1 - u) * u * cx + u * u * x2, y = (1 - u) * (1 - u) * y1 + 2 * (1 - u) * u * cy + u * u * y2;
       var c = cols[n % cols.length];
-      var b = svgEl('circle', { cx: x.toFixed(2), cy: (y + 1.6).toFixed(2), r: '2.15', fill: c, 'class': 'ny-lb' }, g);
-      b.style.setProperty('--c', c); b.style.setProperty('--d', (n * 0.11).toFixed(2) + 's');   /* бегущий огонь сверху вниз */
+      var b = svgEl('g', { 'class': 'ny-lb' }, g);   /* свечение — подложка с градиентом, рисуется один раз (решение 1372) */
+      svgEl('circle', { cx: x.toFixed(2), cy: (y + 1.6).toFixed(2), r: '6.5', fill: 'url(#' + gid[c] + ')' }, b);
+      svgEl('circle', { cx: x.toFixed(2), cy: (y + 1.6).toFixed(2), r: '2.15', fill: c }, b);
+      b.style.setProperty('--d', (n * 0.11).toFixed(2) + 's');   /* бегущий огонь сверху вниз */
       n++;
     }
   });
@@ -409,10 +426,12 @@ function headerGarland() {
   var wrap = document.createElement('div'); wrap.className = 'ny-garl';
   var s = svgEl('svg', { 'aria-hidden': 'true', focusable: 'false' }, null); wrap.appendChild(s);
   var gT = svgEl('g', {}, s); svgEl('title', {}, gT).textContent = 'Это азбука Морзе: маяк поздравляет вас с Новым годом';
+  var bulbBox = document.createElement('div'); bulbBox.className = 'ny-gbs'; wrap.appendChild(bulbBox);
   head.appendChild(wrap);
   var units = morseUnits('С НОВЫМ ГОДОМ'), bulbs = [], shift = 0;
   function build() {
     while (gT.childNodes.length > 1) gT.removeChild(gT.lastChild);
+    bulbBox.textContent = '';
     [].slice.call(s.querySelectorAll('path')).forEach(function (p) { p.remove(); });
     var W = wrap.getBoundingClientRect().width, step = W < 600 ? 15 : 19, n = Math.floor(W / step), d = 'M0 2';
     for (var i = 0; i < n; i++) { var x0 = i * step, x1 = x0 + step; d += ' Q' + (x0 + step / 2) + ' 9 ' + x1 + ' 2'; }
@@ -421,20 +440,21 @@ function headerGarland() {
     for (var j = 0; j < n; j++) {
       var cx = j * step + step / 2;
       svgEl('rect', { x: cx - 1.6, y: 6.5, width: 3.2, height: 2.6, rx: .6, fill: '#2B4B5E' }, gT);
-      bulbs.push(svgEl('ellipse', { cx: cx, cy: 12.6, rx: 3.3, ry: 4.4, 'class': 'ny-gb', fill: '#5E6F79' }, gT));
+      var gb = document.createElement('span'); gb.className = 'ny-gb'; gb.style.left = (cx - 3.3) + 'px';
+      gb.title = gT.firstChild.textContent;   /* та же подсказка при наведении */
+      bulbBox.appendChild(gb); bulbs.push(gb);
     }
     paint();
   }
   function paint() {
     for (var i = 0; i < bulbs.length; i++) {
       var on = units[(i + shift) % units.length] === 1;
-      bulbs[i].setAttribute('fill', on ? '#FFC24D' : '#A8B6BF');
-      bulbs[i].classList.toggle('on', on);
+      if (bulbs[i].classList.contains('on') !== on) bulbs[i].classList.toggle('on', on);   /* меняется только opacity слоя */
     }
   }
   build();
   var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(build, 150); });
-  if (!REDUCE) setInterval(function () { if (!document.hidden) { shift = (shift + units.length - 1) % units.length; paint(); } }, 260);   /* сообщение бежит слева направо */
+  if (!REDUCE) setInterval(function () { if (!document.hidden && !SCROLLING) { shift = (shift + units.length - 1) % units.length; paint(); } }, 260);   /* сообщение бежит слева направо */
 }
 
 /* ---------- 6. Снежинка из символов сайта: дом, ключ, весы ---------- */

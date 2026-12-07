@@ -6,7 +6,8 @@
 .ny-snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 
 /* ---------- гирлянда на маяке ---------- */
-.ny-lb{filter:drop-shadow(0 0 2.4px var(--c)) drop-shadow(0 0 5px var(--c));transform-box:fill-box;transform-origin:50% 50%;animation:ny-chase 2.4s ease-in-out infinite;animation-delay:var(--d)}
+/* без filter: свечение — подложка в самом SVG (решение 1372) */
+.ny-lb{transform-box:fill-box;transform-origin:50% 50%;animation:ny-chase 2.4s ease-in-out infinite;animation-delay:var(--d)}
 @keyframes ny-chase{0%,100%{opacity:1;transform:scale(1)}45%,60%{opacity:.3;transform:scale(.75)}}
 
 /* снеговик стоит на базовой линии в конце слова «Маяк»; единственное, что ловит курсор */
@@ -18,8 +19,11 @@
 /* ---------- гирлянда-сигнал под шапкой: азбука Морзе ---------- */
 .ny-garl{position:absolute;left:0;right:0;top:100%;height:22px;pointer-events:none;z-index:1;overflow:visible}
 .ny-garl svg{display:block;width:100%;height:22px;overflow:visible}
-.ny-garl .ny-gb{pointer-events:visiblePainted;cursor:help;transition:fill .25s,filter .25s}
-.ny-garl .ny-gb.on{filter:drop-shadow(0 0 3px rgba(255,190,80,.95)) drop-shadow(0 0 7px rgba(255,170,40,.6))}
+/* лампочки — HTML на своём слое: свечение нарисовано один раз, переключается только opacity (решение 1372) */
+.ny-gbs{position:absolute;left:0;top:0;width:100%;height:22px}
+.ny-garl .ny-gb{position:absolute;top:8.2px;width:6.6px;height:8.8px;border-radius:50%;background:#A8B6BF;pointer-events:auto;cursor:help}
+.ny-garl .ny-gb::after{content:'';position:absolute;inset:0;border-radius:50%;background:#FFC24D;box-shadow:0 0 3px rgba(255,190,80,.95),0 0 7px rgba(255,170,40,.6);opacity:0;will-change:opacity;transition:opacity .2s}
+.ny-garl .ny-gb.on::after{opacity:1}
 
 /* ---------- снежинки из символов сайта ---------- */
 .ny-flake{position:absolute;pointer-events:none;color:var(--beam,#E2A23B);opacity:.16;z-index:0;animation:ny-rot 60s linear infinite}
@@ -36,8 +40,12 @@
 .ny-404{display:flex;align-items:center;gap:10px;margin:-4px 0 18px;font-weight:600;color:var(--deep)}
 .ny-404 svg{width:26px;height:26px;flex:none;color:var(--beam,#E2A23B)}
 
+/* прокрутка — анимации оформления стоят (решение 1372) */
+.ny-scrolling .ny-lb,.ny-scrolling .ny-flake,.ny-scrolling .ny-house .ny-win{animation-play-state:paused}
+.ny-scrolling .ny-garl .ny-gb::after{transition:none}
 @media (prefers-reduced-motion:reduce){
   .ny-lb,.ny-flake,.ny-house .ny-win{animation:none!important}
+  .ny-garl .ny-gb::after{transition:none}
 }
 
 /* ---------- выпадающее меню «Услуги и цены» — ниже гирлянды (слово владельца 02.12) ----------
