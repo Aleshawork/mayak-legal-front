@@ -1066,6 +1066,8 @@ footer.foot .foot-nav a:hover{color:var(--beam2)}
 .tier-n{font-size:19px;font-weight:700;color:var(--ink);letter-spacing:-.012em}
 .tier-p{font-size:26px;font-weight:700;color:var(--deep);margin-top:2px;letter-spacing:-.02em}
 .tier-t{font-size:13.6px;font-weight:600;color:var(--beam2);margin-top:2px}
+.tier-t b{display:block;font-size:18px;line-height:1.25;font-weight:700;color:var(--beam2)}
+.tier-t small{display:block;margin-top:4px;font-size:12.5px;line-height:1.4;font-weight:400;color:var(--soft)}
 .tier-sec .fm-t{margin-top:0}
 .tier .fm-in,.tier .fm-out{font-size:13.8px;margin-bottom:0}
 .tier-go{align-self:end;justify-content:center;width:100%}
