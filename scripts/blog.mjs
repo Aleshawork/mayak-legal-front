@@ -496,6 +496,151 @@ const IMAGES = {
   "cards": [
    "5-11"
   ]
+ },
+ "perevod-deneg-v-den-podpisaniya-i-pristanovka-registracii": {
+  "cover": "8-1-cover",
+  "cards": [
+   "8-1"
+  ]
+ },
+ "gringotts-ili-akkreditiv-gde-derzhat-dengi": {
+  "cover": null,
+  "cards": [
+   "8-2"
+  ]
+ },
+ "kak-rasschityvalis-s-prodavcom": {
+  "cover": null,
+  "cards": [
+   "8-4"
+  ]
+ },
+ "sem-rabochih-dnej-registraciya": {
+  "cover": null,
+  "cards": [
+   "8-5"
+  ]
+ },
+ "yumor-gringotts-i-akkreditiv": {
+  "cover": null,
+  "cards": [
+   "8-6"
+  ]
+ },
+ "akkreditiv-prostymi-slovami-tarify-bankov": {
+  "cover": null,
+  "cards": [
+   "8-7-1",
+   "8-7-2"
+  ]
+ },
+ "bumazhnyj-dom-nalichnye-v-sdelke": {
+  "cover": null,
+  "cards": [
+   "8-8"
+  ]
+ },
+ "cena-nizhe-fakticheskoj-v-dogovore": {
+  "cover": null,
+  "cards": [
+   "8-9"
+  ]
+ },
+ "sdelka-s-kvartiroj-v-odnom-chate": {
+  "cover": null,
+  "cards": [
+   "8-10-1",
+   "8-10-2",
+   "8-10-3",
+   "8-10-4",
+   "8-10-5",
+   "8-10-6"
+  ]
+ },
+ "den-konstitucii-pravo-sobstvennosti-i-zhilische": {
+  "cover": null,
+  "cards": [
+   "8-11"
+  ]
+ },
+ "polovina-smetry-vpered-remont": {
+  "cover": "9-1-cover",
+  "cards": [
+   "9-1"
+  ]
+ },
+ "dom-kallenov-zemli-lesnogo-fonda": {
+  "cover": null,
+  "cards": [
+   "9-2"
+  ]
+ },
+ "strannyj-punkt-v-dogovore-s-podryadchikom": {
+  "cover": null,
+  "cards": [
+   "9-4"
+  ]
+ },
+ "podryadchik-bez-dogovora": {
+  "cover": null,
+  "cards": [
+   "9-5"
+  ]
+ },
+ "yumor-dom-v-lesu-kak-u-kallenov": {
+  "cover": null,
+  "cards": [
+   "9-6"
+  ]
+ },
+ "desyat-uslovij-dogovora-podryada": {
+  "cover": null,
+  "cards": [
+   "9-7"
+  ]
+ },
+ "erin-brokovich-uchastok-ekologiya": {
+  "cover": null,
+  "cards": [
+   "9-8"
+  ]
+ },
+ "akt-priemki-v-den-osmotra": {
+  "cover": null,
+  "cards": [
+   "9-9"
+  ]
+ },
+ "klad-pod-parketom-polovina-rabochemu": {
+  "cover": null,
+  "cards": [
+   "9-10"
+  ]
+ },
+ "kluchevaya-stavka-14-procentov-dekabr-2026": {
+  "cover": null,
+  "cards": [
+   "9-11-down",
+   "9-11-same"
+  ]
+ },
+ "pervyj-mesyac-posle-pokupki-kvartiry": {
+  "cover": "10-1-cover",
+  "cards": [
+   "10-1"
+  ]
+ },
+ "ironiya-sudby-chuzhie-klyuchi": {
+  "cover": null,
+  "cards": [
+   "10-2"
+  ]
+ },
+ "zayavlenie-o-zaprete-sdelki-po-doverennosti": {
+  "cover": null,
+  "cards": [
+   "10-4"
+  ]
  }
 }
 function img(name, w, h, alt, eager) {
