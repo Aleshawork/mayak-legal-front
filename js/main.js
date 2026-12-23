@@ -884,7 +884,7 @@ function apiDD(path,body){
     return res.text().then(function(text){
       var d=null; try{ d=text?JSON.parse(text):{}; }catch(x){ d={}; }
       if(!res.ok||d['ок']===false){
-        var errs=d['ошибки']; var msg=(errs&&errs.length)?errs.join('; '):('Сервис ответил ошибкой '+res.status);
+        var errs=d['ошибки']; var msg=(errs&&errs.length)?errs.join('; '):((typeof d.error==='string'&&d.error)?d.error:('Сервис ответил ошибкой '+res.status));
         var er=new Error(msg); er.status=res.status; er.data=d; throw er;
       }
       return d;
@@ -2479,25 +2479,34 @@ function initAnketa(){
   var root=document.getElementById('anketa'); if(!root) return;
   var k=aqCaseKey('anketa'), mock=aqLocalMock(k.sp,'anketa'), dk=mock?'0123456789abcdef':k.d;
   var st=function(s){ root.setAttribute('data-state',s); window.scrollTo(0,0); };
+  var doneState=function(choiceOpen){
+    var box=document.getElementById('aqChoiceBox');
+    document.getElementById('aqDoneT').textContent=choiceOpen?'Сведения из реестра пока не пришли':'Анкета получена.';
+    document.getElementById('aqDoneP').textContent=choiceOpen?'Сведения ждём дольше трёх рабочих дней — выбор открыт.':'Срок отчёта начнётся, когда придут сведения из реестра. Отчёт придёт на почту.';
+    box.hidden=!choiceOpen;
+    if(choiceOpen) document.getElementById('aqChoiceGo').href='/vybor/#d='+encodeURIComponent(dk);
+    st('done');
+  };
   if(!dk){ st('invalid'); return; }
   /* Контракт участка, § 2: 200 — ровно {ждёт_анкету, кадастровый_номер, выбор_открыт}; false — анкета уже
-     принята или дело её больше не ждёт → экран «Анкета получена». 404 «ссылка недействительна» — один ответ
-     на все случаи (нет дела, не участок, участок выключен). */
+     принята или дело её больше не ждёт → экран «Анкета получена». Если выбор уже открыт, ведём к выбору
+     даже при ждёт_анкету=false. 404 «ссылка недействительна» — один ответ на все случаи. */
   var opened=mock?Promise.resolve({'ждёт_анкету':true,'кадастровый_номер':'00:00:0000000:000','выбор_открыт':false})
                  :apiDD('/api/dd/anketa/open',{'дело':dk});
   opened.then(function(d){
     if(!d||typeof d['ждёт_анкету']!=='boolean'){ st('error'); return; }
-    if(!d['ждёт_анкету']){ st('done'); return; }
-    aqSetup(dk,d,mock,st);
+    if(d['выбор_открыт']===true){ doneState(true); return; }
+    if(!d['ждёт_анкету']){ doneState(false); return; }
+    aqSetup(dk,d,mock,st,doneState);
     root.setAttribute('data-state','form');
   },function(er){
     st(er&&er.status===404?'invalid':'error');
   });
 }
-function aqSetup(dk,d,mock,st){
+function aqSetup(dk,d,mock,st,doneState){
   var f=document.getElementById('aqForm'), box=document.getElementById('aqBuildings');
   var btn=document.getElementById('aqSubmit'), miss=document.getElementById('aqMissing'), serr=document.getElementById('aqSendErr');
-  var KEY='mayak-anketa-'+dk, rows=0, timer=null, sending=false, tried=false;
+  var KEY='mayak-anketa-'+dk, rows=0, timer=null, sending=false, tried=false, MAX_ROWS=20;
   document.getElementById('aqKad').value=String(d['кадастровый_номер']||'');
   var all=function(sel){ return [].slice.call(f.querySelectorAll(sel)); };
   var rv=function(n){ var e=f.querySelector('input[name="'+n+'"]:checked'); return e?e.value:''; };
@@ -2508,7 +2517,11 @@ function aqSetup(dk,d,mock,st){
   var tri=function(v){ return v==='yes'?true:(v==='no'?false:null); };   /* «не знаю» — null */
   var yn=function(v){ return v==='yes'; };
   var today=function(){ var t=new Date(); return t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2); };
-  var okDate=function(s){ return /^\d{4}-\d{2}-\d{2}$/.test(s)&&s>='1900-01-01'&&s<=today(); };
+  var okDate=function(s){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(s)||s<'1900-01-01'||s>today()) return false;
+    var t=new Date(s+'T00:00:00');
+    return t.getFullYear()===+s.slice(0,4)&&t.getMonth()+1===+s.slice(5,7)&&t.getDate()===+s.slice(8,10);
+  };
   var yearNow=new Date().getFullYear();
   var okYear=function(s){ return /^\d{4}$/.test(s)&&+s>=1900&&+s<=yearNow; };
   /* «дата или год»: ДД.ММ.ГГГГ, ГГГГ-ММ-ДД или ГГГГ → строка-дата или год числом; иначе undefined */
@@ -2524,6 +2537,7 @@ function aqSetup(dk,d,mock,st){
 
   /* ---------- строки списка строений ---------- */
   function addRow(){
+    if(all('.aq-b').length>=MAX_ROWS) return null;
     var i=rows++, w=document.createElement('div');
     var ch=function(n,opts){ return '<div class="dd-chips" role="radiogroup">'+opts.map(function(o){
       return '<label class="dd-chip"><input type="radio" name="b'+i+'_'+n+'" value="'+o[0]+'"><span>'+o[1]+'</span></label>'; }).join('')+'</div>'; };
@@ -2540,7 +2554,7 @@ function aqSetup(dk,d,mock,st){
     box.appendChild(w);
     return w;
   }
-  document.getElementById('aqAddRow').addEventListener('click',function(){ addRow(); save(); });
+  document.getElementById('aqAddRow').addEventListener('click',function(){ if(addRow()) save(); });
   box.addEventListener('click',function(e){
     var x=e.target.closest('.aq-del'); if(!x) return;
     var r=x.closest('.aq-b'); if(r) r.parentNode.removeChild(r); save();
@@ -2597,7 +2611,8 @@ function aqSetup(dk,d,mock,st){
   function check(){
     var m=missing(), keys=m.map(function(x){ return x[0]; });
     all('.field[data-k]').forEach(function(el){ el.classList.toggle('bad',tried&&keys.indexOf(el.getAttribute('data-k'))>=0); });
-    var ok=!m.length&&!sending;
+    var ok=!m.length&&!sending, addBtn=document.getElementById('aqAddRow');
+    if(addBtn) addBtn.disabled=all('.aq-b').length>=MAX_ROWS;
     btn.disabled=!ok; btn.classList.toggle('off',!ok); btn.setAttribute('aria-disabled',String(!ok));
     miss.innerHTML=m.length?('<b>Чтобы отправить, осталось:</b><ul>'+m.map(function(x){
       return '<li><a href="#" data-go="'+x[0]+'">'+x[1]+'</a></li>'; }).join('')+'</ul>'):'';
@@ -2624,8 +2639,8 @@ function aqSetup(dk,d,mock,st){
   function restore(){
     var s=null; try{ s=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(x){}
     if(!s||s.v!==2||!s.f){ addRow(); return; }
-    var ids=(s.rows&&s.rows.length)?s.rows:['0'], map={}, nf={};
-    ids.forEach(function(old){ map[String(old)]=addRow().getAttribute('data-row'); });
+    var ids=(s.rows&&s.rows.length)?s.rows.slice(0,MAX_ROWS):['0'], map={}, nf={};
+    ids.forEach(function(old){ var w=addRow(); if(w) map[String(old)]=w.getAttribute('data-row'); });
     Object.keys(s.f).forEach(function(k){ var m=k.match(/^b(\d+)_(.+)$/);
       if(!m) nf[k]=s.f[k]; else if(map[m[1]]!==undefined) nf['b'+map[m[1]]+'_'+m[2]]=s.f[k]; });
     Object.keys(nf).forEach(function(n){
@@ -2742,7 +2757,7 @@ function aqSetup(dk,d,mock,st){
     return a;
   }
 
-  function done(){ try{ localStorage.removeItem(KEY); }catch(x){} aqForgetKey('anketa'); st('done'); }
+  function done(){ try{ localStorage.removeItem(KEY); }catch(x){} aqForgetKey('anketa'); doneState(false); }
   f.addEventListener('input',save); f.addEventListener('change',save);
   f.addEventListener('submit',function(e){
     e.preventDefault(); tried=true; serr.textContent='';
@@ -2761,7 +2776,7 @@ function aqSetup(dk,d,mock,st){
       if(er&&er.status===409){
         sending=true; check();
         apiDD('/api/dd/anketa/open',{'дело':dk}).then(function(d){
-          sending=false; if(d&&d['ждёт_анкету']===false) done(); else said();
+          sending=false; if(d&&d['ждёт_анкету']===false) doneState(d['выбор_открыт']===true); else said();
         },function(){ sending=false; said(); });
         return;
       }
@@ -2957,7 +2972,7 @@ land: {
       short: 'Можно ли строить дом и что этому помешает',
       inc: ['Юридический вывод: можно ли построить задуманный дом и что этому помешает', 'Что каждое ограничение значит для вашего замысла и что сделать до покупки', 'Категория земли и вид разрешённого использования', 'Границы и координаты по данным ЕГРН',
             'Наложение границ на соседние участки', 'Охранные и защитные зоны', 'Обременения, аресты, сервитуты',
-            'Градостроительные ограничения по высоте и отступам'],
+            'Что сверить в градостроительном плане (ГПЗУ) и какие документы получить перед покупкой'],
       no: 'В проверку не входят подъезд к участку, наличие газа, воды и канализации и сроки подключения, выезд на участок и запросы в органы от Вашего имени — скажем, какие документы получить и где. Геология — скажем только, нужны ли изыскания.',
       get: 'отчёт о том, можно ли строить дом на этом участке и что этому помешает.',
       fields: ['cad', 'mail']
