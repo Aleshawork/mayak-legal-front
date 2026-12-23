@@ -1,5 +1,5 @@
 diff --git a/build/index.html b/build/index.html
-index 2430ab4..738d7e5 100644
+index 08fee8d..d8c43be 100644
 --- a/build/index.html
 +++ b/build/index.html
 @@ -74,7 +74,7 @@ if(w.opera=="[object Opera]"){d.addEventListener("DOMContentLoaded",f,false);}el
@@ -25,7 +25,7 @@ index 4b0461e..e01b48b 100644
  <p>Отмечайте полученное в квадратах и не вносите аванс, пока какого-либо документа не хватает.</p>
  <div class="cl-docs"><h3>Базовый пакет</h3><ul class="doc-list"><li><b>Паспорт продавца.</b> И нотариальная доверенность, если продаёт представитель.</li><li><b>Выписка из ЕГРН на участок.</b> Полученная за несколько дней до подписания.</li><li><b>Правоустанавливающий документ.</b> Договор купли-продажи, дарения, свидетельство о наследстве, постановление о предоставлении участка.</li><li><b>Межевой план.</b> Если границы уточнялись. Сверьте его с выпиской.</li><li><b>Согласие супруга продавца.</b> Нотариальное, если участок приобретён в браке.</li><li><b>Справка об отсутствии долгов.</b> По членским взносам, если участок в СНТ или коттеджном посёлке с управляющей компанией.</li></ul></div>
 diff --git a/index.html b/index.html
-index a746e56..66adaf5 100644
+index 4b65199..5749087 100644
 --- a/index.html
 +++ b/index.html
 @@ -166,7 +166,7 @@ if(w.opera=="[object Opera]"){d.addEventListener("DOMContentLoaded",f,false);}el
@@ -38,10 +38,10 @@ index a746e56..66adaf5 100644
    <div class="wrap">
      <div class="sec-h rv"><h2>Услуги и цены</h2></div>
 diff --git a/js/main.js b/js/main.js
-index 340c5b0..b7dd749 100644
+index 4aecc06..871b9df 100644
 --- a/js/main.js
 +++ b/js/main.js
-@@ -2952,7 +2952,6 @@ dkp: {
+@@ -2967,7 +2967,6 @@ dkp: {
        fields: ['topic', 'mail']
      },
  land: {
@@ -50,7 +50,7 @@ index 340c5b0..b7dd749 100644
        short: 'Можно ли строить дом и что этому помешает',
        inc: ['Юридический вывод: можно ли построить задуманный дом и что этому помешает', 'Что каждое ограничение значит для вашего замысла и что сделать до покупки', 'Категория земли и вид разрешённого использования', 'Границы и координаты по данным ЕГРН',
 diff --git a/property/index.html b/property/index.html
-index e5241e4..91d754f 100644
+index d01af11..88bf3fd 100644
 --- a/property/index.html
 +++ b/property/index.html
 @@ -74,7 +74,7 @@ if(w.opera=="[object Opera]"){d.addEventListener("DOMContentLoaded",f,false);}el
