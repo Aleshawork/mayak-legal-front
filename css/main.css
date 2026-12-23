@@ -1997,6 +1997,17 @@ section.band.tight{padding:clamp(56px,6vw,96px) 0}
 .x .sheet .ck .ln{flex:1;margin:0}
 @media (max-width:860px){.x .cl{grid-template-columns:1fr}
 .x .cl-vis{min-height:240px}}
+/* Карточка подписки на чек-листы внутри .x — одноколоночная и с оформлением формы как на главной (не промо-баннер .cl-txt/.cl-vis и не стили модалок .x .field/.x .agree) */
+.x .cl.cl-form{display:block;overflow:visible;padding:clamp(26px,3vw,40px)}
+.x .cl.cl-form .cl-lead{margin:0 0 4px}
+.x .cl.cl-form .field{display:block;margin:15px 0 0}
+.x .cl.cl-form .field>label{display:block;font-size:15px;font-weight:500;margin-bottom:9px}
+.x .cl.cl-form .field input{height:auto;padding:15px 16px;border-radius:14px;font-size:15px;background:var(--core);box-shadow:inset 0 0 0 1px rgba(200,127,23,.3)}
+.x .cl.cl-form .agrees{display:grid;gap:11px;margin:20px 0 0;padding-top:18px}
+.x .cl.cl-form .agree{display:flex;gap:12px;align-items:flex-start;font-size:13.3px;margin:0}
+.x .cl.cl-form .agree input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;margin:0}
+.x .cl.cl-form .agree .box{width:20px;height:20px;border-radius:6px;flex:none;display:grid;place-items:center;margin-top:2px}
+.x .cl.cl-form .submit{margin-top:18px;padding:14px}
 .x .field{display:grid;gap:7px;margin-bottom:14px}
 .x .field label{font-size:14.6px;font-weight:600;color:var(--ink)}
 .x .field input,.x .field textarea{width:100%;height:52px;border-radius:14px;border:0;background:var(--bg);box-shadow:inset 0 0 0 1.5px var(--hair);padding:0 16px;font-size:16px;transition:box-shadow .25s,background .25s}
