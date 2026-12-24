@@ -987,6 +987,9 @@ footer.foot .foot-nav a:hover{color:var(--beam2)}
 .fm-meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13.6px;color:var(--soft);
   padding-bottom:14px;border-bottom:1px solid var(--hair);margin-bottom:14px}
 .fm-meta b{color:var(--beam2)}
+.fm-meta .fm-term{display:block;line-height:1.3}
+.fm-meta .fm-term b{display:block;font-size:20px;line-height:1.25;color:var(--beam2)}
+.fm-meta .fm-term small{display:block;margin-top:4px;font-size:13.2px;line-height:1.4;color:var(--soft);font-weight:400}
 .fm-t{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
   color:var(--soft);margin-bottom:7px}
 .fm-in,.fm-out{margin:0 0 15px;padding-left:18px;font-size:14.6px;line-height:1.55}
@@ -1442,6 +1445,9 @@ section.band.tight{padding:clamp(56px,6vw,96px) 0}
 .tl-k{margin-top:18px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--faint)}
 .tl-n h3{font-size:clamp(18px,1.6vw,22px);letter-spacing:-.02em;color:var(--deep);margin:6px 0 4px;line-height:1.2}
 .tl-t{font-size:14.4px;color:var(--soft);margin-bottom:14px}
+.tl .tl-t-land{display:flex;flex-direction:column;gap:5px}
+.tl .tl-t-land b{font-size:21px;line-height:1.2;color:var(--beam2);font-weight:700}
+.tl .tl-t-land small{font-size:12.6px;line-height:1.35;color:var(--soft);font-weight:400}
 .tl-n .chip{margin-top:auto;text-align:left;font-size:12.8px;padding:10px 14px}
 .tl-spans{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;margin-top:28px}
 .tl-span{display:flex;justify-content:space-between;align-items:center;gap:18px;border-radius:var(--r-md);padding:18px 22px;flex-wrap:wrap}
@@ -1928,6 +1934,10 @@ section.band.tight{padding:clamp(56px,6vw,96px) 0}
 .x .row-b li i{color:var(--beam2);margin-top:4px}
 .x .row-b .meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14.4px;color:var(--soft);margin-bottom:16px}
 .x .row-b .meta b{color:var(--ink)}
+.x .row-b .row-term{display:flex;flex-direction:column;align-items:flex-start;gap:4px;line-height:1.35}
+.x .row-b .row-term-label{font-size:13px;color:var(--soft)}
+.x .row-b .row-term b{font-size:21px;line-height:1.2;color:var(--beam2)}
+.x .row-b .row-term small{font-size:12.8px;line-height:1.4;color:var(--soft);max-width:520px}
 .x .row-b .no{font-size:14.4px;color:var(--soft);margin-bottom:6px}
 .x .row-b .get{font-size:14.4px;background:var(--sky);border-radius:12px;padding:10px 14px;color:var(--ink2);margin-bottom:16px}
 .x .tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
