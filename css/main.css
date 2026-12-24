@@ -3014,6 +3014,8 @@ dd.own-bad{color:#8E2E24}
 .own-tg[aria-expanded="true"]:after{transform:translateY(2px) rotate(-135deg)}
 .own-tg:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
 .own-btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sample-report-btn{height:40px;padding:0 16px;font-size:14.5px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.sample-report-btn:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
 .tiers-own{margin-top:14px}
 .own-slot{margin-top:16px}
 .own-slot .own-card{margin-top:12px}

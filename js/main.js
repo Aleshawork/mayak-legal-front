@@ -3303,6 +3303,16 @@ land: {
     return '<div class="own-card" id="' + cid + '" hidden><p><b>' + ow.title + '</b></p><p class="small">' + ow.hint + '</p>' +
       '<div class="meta"><span>Срок <b data-own="t">' + ow.time + '</b></span><span>Цена <b data-own="p">' + ow.priceText + '</b></span></div>' +
       '<button class="btn b1 b-sm" type="button" data-form="svc" data-svc="obj-own">Оформить' + ARR + '</button></div>'; }
+  var SAMPLE_PDF = {
+    'obj-fast': '/files/obrazec-proverka-obekta-ekspress.pdf',
+    'obj-deep': '/files/obrazec-proverka-obekta-standartnaya.pdf',
+    'obj-full': '/files/obrazec-proverka-obekta-rasshirennaya.pdf',
+    land: '/files/obrazec-proverka-uchastka.pdf'
+  };
+  function sampleBtn(sku) {
+    if (!SAMPLE_PDF[sku]) return '';
+    return '<a class="btn b2 b-sm sample-report-btn" href="' + SAMPLE_PDF[sku] + '" target="_blank" rel="noopener" data-sample-report="' + sku + '" data-goal="sample_obj">Пример отчёта</a>';
+  }
   function rowBody(id) {
     var s = C.services[id]; if (!s) return '';
     var h = '<div class="in">';
@@ -3317,7 +3327,7 @@ land: {
       var ow = C.services['obj-own'];   /* услуга 4: тексты Т1, Т2 — в каталоге, дословно по контракту */
       var own = ow && !ow.soon;         /* решение 1367: карточка скрыта, рядом с «Оформить проверку» — кнопка «Есть своя выписка» */
       h += (own ? '<div class="own-btns">' : '') + '<button class="btn b-amber b-sm" type="button" data-form="svc" data-svc="obj-deep">Оформить проверку' + ARR + '</button>' +
-        (own ? ownToggle('ownRowCard') + '</div>' : '');
+        (own ? ownToggle('ownRowCard') + sampleBtn('obj-deep') + '</div>' : '');
       if (own) h += ownCard('ownRowCard');
       return h + '</div>';
     }
@@ -3326,7 +3336,8 @@ land: {
     if (s.no) h += '<p class="no">' + s.no + '</p>';
     if (s.get) h += '<p class="get"><b>Вы получите</b> ' + s.get + '</p>';
     if (s.soon) return h + '<button class="btn b-amber b-sm is-soon" type="button" disabled aria-disabled="true">Скоро</button></div>';
-    return h + '<button class="btn b-amber b-sm" type="button" data-form="svc" data-svc="' + id + '">' + (id === 'consult' ? 'Записаться' : id === 'ad' ? 'Проверить бесплатно' : 'Оформить') + ARR + '</button></div>';
+    var orderBtn = '<button class="btn b-amber b-sm" type="button" data-form="svc" data-svc="' + id + '">' + (id === 'consult' ? 'Записаться' : id === 'ad' ? 'Проверить бесплатно' : 'Оформить') + ARR + '</button>';
+    return h + (SAMPLE_PDF[id] ? '<div class="own-btns">' + orderBtn + sampleBtn(id) + '</div>' : orderBtn) + '</div>';
   }
   $$('[data-own-slot]').forEach(function (el, i) { var ow = C.services['obj-own']; if (!ow || ow.soon) return;   /* таблица на /property/ (решение 1368) */
     el.innerHTML = ownToggle('ownSlotCard' + i) + ownCard('ownSlotCard' + i); });
@@ -3345,6 +3356,8 @@ land: {
     $$('.tier', box).forEach(function (x) { var on = x === t; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
     $('.tier-inc', box).innerHTML = C.services[t.dataset.tier].inc.map(li).join('');
     $('[data-svc]', box).dataset.svc = t.dataset.tier;
+    var sb = $('[data-sample-report]', box);
+    if (sb && SAMPLE_PDF[t.dataset.tier]) { sb.setAttribute('href', SAMPLE_PDF[t.dataset.tier]); sb.setAttribute('data-sample-report', t.dataset.tier); }
   });
 
   /* ---------- частые вопросы на главной и страница вопросов: открыт один ответ ---------- */
