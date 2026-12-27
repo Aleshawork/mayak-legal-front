@@ -658,7 +658,7 @@ function ownTierHtml(){
     '<button class="btn b1 tier-go" type="button" data-form="svc" data-svc="'+OWN_SKU+'">Оформить · '+esc(s.p)+ARR+'</button>'+
   '</div>';
 }
-function openTiers(id){
+function openTiers(id,openOwn){
   var t=TIERS[id]; if(!t) return;
   var m=tiersModalEl();
   document.getElementById('tmT').textContent=t.t;
@@ -677,10 +677,19 @@ function openTiers(id){
       '<button class="btn '+(k===t.best?'b-amber':'b1')+' tier-go" type="button" data-form="svc" data-svc="'+k+'">Оформить · '+esc(s.p)+ARR+'</button>'+
     '</div>';
   }).join('');
-  /* услуга 4 (решение 1367): карточка скрыта, раскрывает её кнопка «Есть своя выписка» рядом с заголовком */
-  var own=id==='obj'?ownTierHtml():'', ob=document.getElementById('tmOwn');
-  document.getElementById('tmTg').innerHTML=own?'<button class="btn b2 own-tg" type="button" data-own-toggle aria-expanded="false" aria-controls="tmOwn">Есть своя выписка</button>':'';
-  ob.innerHTML=own; ob.hidden=true;
+  /* услуга 4 (решение 1367): по кнопке сайта скрыта; openOwn — только для прямого перехода tiers=obj */
+  var own=id==='obj'?ownTierHtml():'', ob=document.getElementById('tmOwn'), showOwn=!!(openOwn&&own);
+  document.getElementById('tmTg').innerHTML=own?'<button class="btn b2 own-tg" type="button" data-own-toggle aria-expanded="'+(showOwn?'true':'false')+'" aria-controls="tmOwn">Есть своя выписка</button>':'';
+  ob.innerHTML=own; ob.hidden=!showOwn;
+  /* Клик по «Оформить» модалки не должен вторично срабатывать как выбор .tier каталога ниже на странице. */
+  if(!m.getAttribute('data-tier-order-bound')){
+    m.setAttribute('data-tier-order-bound','1');
+    m.addEventListener('click',function(e){
+      var b=e.target.closest?e.target.closest('.tier-go'):null; if(!b||!m.contains(b)) return;
+      e.preventDefault(); e.stopPropagation();
+      var sku=b.getAttribute('data-svc'); if(sku) openForm('svc',sku);
+    });
+  }
   openModal(m); m.querySelector('.modal-in').scrollTop=0;
 }
 
@@ -1821,6 +1830,9 @@ function adFromQuery(){
   if(ref){ try{ localStorage.setItem('mayak_ref',ref); }catch(x){} }
   var kn=q.get('kn');
   if(kn){ try{ sessionStorage.setItem('mayak-kn',kn); }catch(x){} }
+  /* Из отчёта разбора объявления: tiers=obj сразу открывает выбор вариантов и раскрывает выписку.
+     Адресную строку не меняем — следующий за adFromQuery() вызов utmCatch() видит исходный query. */
+  if(q.get('tiers')==='obj'){ openTiers('obj',true); return; }   /* приоритет над нештатным zakaz=… */
   /* Кнопки «Заказать» в письме разбора: /property/?zakaz=obj-fast|obj-deep|obj-full&ref=…&src=listing[&kn=…].
      Выбираем тариф, прокручиваем к проверке объекта и открываем форму с подставленным номером. */
   var zk=q.get('zakaz');
