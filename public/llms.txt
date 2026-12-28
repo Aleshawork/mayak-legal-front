@@ -26,7 +26,7 @@
 
 ## Информация
 - [Методология проверки недвижимости и разбора объявлений](https://www.mayak-legal.ru/metodika/): источники сведений, правила, ограничения и отличие бесплатного разбора от полного отчёта
-- [Примеры отчётов](https://www.mayak-legal.ru/reports/)
+- [Примеры отчётов](https://www.mayak-legal.ru/reports/): есть PDF и полные HTML-версии — [экспресс](https://www.mayak-legal.ru/reports/obrazec-ekspress/), [стандартная](https://www.mayak-legal.ru/reports/obrazec-standart/), [расширенная](https://www.mayak-legal.ru/reports/obrazec-rasshirennaya/), [участок](https://www.mayak-legal.ru/reports/obrazec-uchastok/), [продавец](https://www.mayak-legal.ru/reports/obrazec-prodavca/)
 - [Вопросы и ответы](https://www.mayak-legal.ru/faq/)
 - [Чек-листы перед покупкой недвижимости](https://www.mayak-legal.ru/checklists/): 10 вопросов продавцу и список документов для сделки, есть PDF
 - [Команда](https://www.mayak-legal.ru/about/): основатели сервиса
@@ -155,3 +155,8 @@
 - [Покупательница получила ключи и в тот же вечер сменила замок. Что ещё она успела сделать за первый месяц](https://www.mayak-legal.ru/blog/pervyj-mesyac-posle-pokupki-kvartiry/)
 - [Что делать после покупки квартиры. Порядок действий на первый месяц](https://www.mayak-legal.ru/blog/posle-pokupki-kvartiry/)
 - [Одно бесплатное заявление, и продать Вашу квартиру по доверенности без Вас уже не получится](https://www.mayak-legal.ru/blog/zayavlenie-o-zaprete-sdelki-po-doverennosti/)
+- [Методология экспертизы и составления договора купли-продажи квартиры: что и как мы проверяем](https://www.mayak-legal.ru/blog/metodologiya-proverki-dogovora-dkp/)
+- [Как устроена проверка объекта: методология экспресс-, стандартной и расширенной проверки квартиры](https://www.mayak-legal.ru/blog/metodologiya-proverki-obekta/)
+- [Как проверяется продавец-организация и застройщик: методология и сигналы риска](https://www.mayak-legal.ru/blog/metodologiya-proverki-prodavca/)
+- [Методология проверки земельного участка под ИЖС: как мы оцениваем, можно ли построить дом](https://www.mayak-legal.ru/blog/metodologiya-proverki-uchastka-izhs/)
+- [Как работает бесплатный разбор объявления и чем он отличается от проверки по ЕГРН](https://www.mayak-legal.ru/blog/metodologiya-razbora-obyavleniya/)

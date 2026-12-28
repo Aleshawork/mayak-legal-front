@@ -14,6 +14,10 @@ for (const d of readdirSync('blog', { withFileTypes: true })) {
   if (d.isDirectory() && existsSync(join('blog', d.name, 'index.html')) && !pages.includes(slug)) pages.push(slug)
 }
 
+for (const d of readdirSync('reports', { withFileTypes: true })) {
+  const slug = 'reports/' + d.name
+  if (d.isDirectory() && existsSync(join('reports', d.name, 'index.html')) && !pages.includes(slug)) pages.push(slug)
+}
 function mpaSlashless() {
   const rewrite = (req) => {
     const raw = req.url || '/'
