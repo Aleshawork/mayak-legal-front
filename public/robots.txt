@@ -12,3 +12,48 @@ Disallow: /404/
 Clean-param: ref&kn&utm_source&utm_medium&utm_campaign&utm_content&utm_term&yclid
 
 Sitemap: https://www.mayak-legal.ru/sitemap.xml
+
+# Явный доступ поисковым агентам ИИ-ответов (без изменения запретов на служебные страницы)
+User-agent: YandexAdditional
+Allow: /
+Disallow: /checkout
+Disallow: /checkout/
+Disallow: /payment/result
+Disallow: /payment/result/
+Disallow: /account
+Disallow: /account/
+Disallow: /404
+Disallow: /404/
+
+User-agent: YandexAdditionalBot
+Allow: /
+Disallow: /checkout
+Disallow: /checkout/
+Disallow: /payment/result
+Disallow: /payment/result/
+Disallow: /account
+Disallow: /account/
+Disallow: /404
+Disallow: /404/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /checkout
+Disallow: /checkout/
+Disallow: /payment/result
+Disallow: /payment/result/
+Disallow: /account
+Disallow: /account/
+Disallow: /404
+Disallow: /404/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /checkout
+Disallow: /checkout/
+Disallow: /payment/result
+Disallow: /payment/result/
+Disallow: /account
+Disallow: /account/
+Disallow: /404
+Disallow: /404/
