@@ -131,3 +131,17 @@ for (const file of ['js/main.js', 'index.html', 'build/index.html', 'property/in
 hasNot('js/main.js', 'до 1 календарного дня после получения сведений')
 
 console.log(`Сроки услуг: ${checks} проверок, код 0; контрольный подлог пойман`)
+
+// Консультация с юристом: 45 минут, Яндекс Телемост, правило 24 часов (редакция 29.12.2026).
+has('js/main.js', '"t": "продолжительность 45 минут"')
+has('js/main.js', "time: '45 минут'")
+has('js/main.js', '45 (сорок пять) минут')
+has('offer/index.html', '45 (сорок пять) минут')
+has('offer/index.html', 'Дата редакции: 29 декабря 2026 года')
+has('public/pricing.md', '| Консультация с юристом онлайн | 5 000 ₽ | продолжительность 45 минут |')
+has('public/llms-full.txt', '| Консультация с юристом онлайн | 5 000 ₽ | 45 минут |')
+for (const file of ['js/main.js', 'offer/index.html', 'property/index.html', 'build/index.html', 'public/pricing.md', 'public/llms-full.txt']) {
+  hasNot(file, 'продолжительность 1 час')
+  hasNot(file, '1 (один) час')
+}
+has('js/main.js', "DD_OFFER_REV='оферта-2026-12-29'")

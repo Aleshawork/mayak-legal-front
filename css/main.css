@@ -3041,3 +3041,85 @@ dd.own-bad{color:#8E2E24}
 .smi-all{margin-top:22px}
 @media (max-width:980px){.smi-list{grid-template-columns:1fr 1fr}}
 @media (max-width:640px){.smi-list{grid-template-columns:1fr}}
+
+/* ===== Консультация с юристом: запись по слотам (45 минут) ===== */
+.c-wrap{margin-top:6px}
+.c-subnav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.c-subnav span{font-size:12px;font-weight:600;color:var(--soft);background:var(--bg2);padding:6px 10px;border-radius:99px}
+.c-subnav span.on{background:var(--deep);color:#fff}
+.c-subnav span.done{background:var(--grnw);color:#1D5C42}
+.c-top-back{margin-bottom:6px}
+.c-link-back{border:0;background:none;padding:2px 0;font-size:13px;font-weight:600;color:var(--sea);cursor:pointer;font-family:var(--f)}
+.c-link-back:hover{color:var(--deep);text-decoration:underline}
+.c-req{font-style:normal;color:var(--red);font-weight:700}
+.c-opt{font-weight:400;font-size:11.5px;color:var(--soft);margin-left:4px}
+.c-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.c-meta-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:4px}
+.c-meta-row .hint{margin-top:0}
+.c-count{font-size:12px;font-weight:700;color:var(--soft);white-space:nowrap}
+.c-inline-note{margin:4px 0 16px;padding:12px 14px;border-radius:12px;background:var(--sky);color:var(--ink2);font-size:13px;line-height:1.5}
+.c-inline-note.warn{background:var(--wash);box-shadow:inset 3px 0 0 var(--beam2)}
+.c-inline-note .field{margin:10px 0 0}
+.c-inline-btn{margin-top:10px;width:100%;justify-content:center}
+
+.c-sell-box{margin:16px 0 18px;padding:16px 18px;border-radius:14px;background:var(--sky);box-shadow:inset 3px 0 0 var(--sea)}
+.c-sell-t{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;color:var(--deep);margin-bottom:6px}
+.c-sell-t i{font-size:19px;color:var(--sea)}
+.c-sell-box p{font-size:13.4px;line-height:1.55;color:var(--ink2);margin:6px 0}
+.c-sell-btn{width:100%;justify-content:center;margin-top:12px;font-size:13.4px;padding:12px 14px;gap:8px}
+
+.c-tz-note{padding:11px 13px;border-radius:11px;background:var(--bg2);font-size:12.8px;color:var(--ink2);line-height:1.5;margin-bottom:10px}
+.c-local-tz{font-size:12px;color:var(--soft);margin:0 2px 8px;line-height:1.45}
+.c-cal-card{background:var(--bg);border-radius:14px;padding:14px;box-shadow:inset 0 0 0 1px var(--hair)}
+.c-cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.c-cal-head b{font-size:15px;color:var(--deep);text-transform:capitalize}
+.c-cal-nav{width:32px;height:32px;border-radius:10px;border:0;background:var(--core);color:var(--deep);font-size:20px;line-height:1;cursor:pointer;box-shadow:inset 0 0 0 1px var(--hair)}
+.c-cal-nav:hover:not(:disabled){background:var(--sky2)}
+.c-cal-nav:disabled{opacity:.35;cursor:not-allowed}
+.c-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.c-cal-wds{margin-bottom:4px}
+.c-cal-wds span{text-align:center;font-size:11.5px;font-weight:600;color:var(--soft);padding:2px 0}
+.c-cal-empty{display:block}
+.c-cal-day{min-height:44px;border:0;border-radius:10px;background:var(--core);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;color:var(--ink);font-family:var(--f);box-shadow:inset 0 0 0 1px rgba(13,59,84,.05);transition:background .15s,color .15s}
+.c-cal-day b{font-size:14px;font-weight:600}
+.c-cal-day:hover:not(:disabled){background:var(--sky2)}
+.c-cal-day.is-off{background:transparent;box-shadow:none;color:var(--faint);cursor:not-allowed;opacity:.65}
+.c-cal-day.is-sel{background:var(--deep);color:#fff;box-shadow:none}
+.c-dot{display:block;width:5px;height:5px;border-radius:50%;background:var(--grn)}
+.c-cal-day.is-sel .c-dot{background:var(--beam)}
+.c-cal-legend{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--soft);margin-top:8px}
+.c-cal-legend span{display:inline-flex;align-items:center;gap:5px}
+.c-cal-legend .c-dot{display:inline-block}
+.c-cal-loading{padding:28px 12px;text-align:center;font-size:14px;color:var(--soft)}
+.c-slots-empty{padding:14px 6px;font-size:13.5px;color:var(--soft)}
+.c-slot-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:16px 0 8px}
+.c-slot-head b{font-size:14px;color:var(--deep)}
+.c-slot-head span{font-size:11.5px;font-weight:600;color:var(--soft)}
+.c-slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:7px}
+.c-slot-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:40px;padding:7px 6px;border-radius:10px;border:1.4px solid var(--hair);background:var(--core);color:var(--deep);cursor:pointer;font-family:var(--f);transition:border-color .15s,background .15s,color .15s}
+.c-slot-btn b{font-size:14px;font-weight:600}
+.c-slot-btn small{font-size:10.5px;color:var(--soft);line-height:1.2}
+.c-slot-btn:hover{border-color:var(--sea);background:var(--sky)}
+.c-slot-btn.is-sel{background:var(--deep);border-color:var(--deep);color:#fff}
+.c-slot-btn.is-sel small{color:var(--sky2)}
+.c-slot-picked{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--grnw);color:#1D5C42;font-size:13px;line-height:1.45}
+.c-slot-picked.muted{background:var(--bg2);color:var(--soft)}
+.c-demo-badge{margin-top:10px;font-size:11px;color:var(--soft);text-align:center}
+
+.c-summary{padding:14px 16px;border-radius:14px;background:var(--sky);margin-bottom:14px}
+.c-sum-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;font-weight:600;color:var(--ink2)}
+.c-sum-main{font-size:16px;font-weight:700;color:var(--deep);margin-top:4px}
+.c-sum-sub{font-size:12.6px;color:var(--ink2);margin-top:3px}
+.c-sum-price{font-size:20px;font-weight:700;color:var(--deep);margin-top:6px}
+.c-mini-note{font-size:12.5px;line-height:1.5;color:var(--ink2);background:var(--bg2);border-radius:11px;padding:10px 12px;margin:6px 0 12px}
+.c-pay-err{margin:10px 0;padding:12px 14px;border-radius:11px;background:var(--redw);color:var(--red);font-size:13px;line-height:1.45}
+.c-retry-btn{margin-top:10px}
+#mForm.is-consult #fmAgrees{margin-top:4px}
+#mForm.is-consult .field .err{display:none}
+#mForm.is-consult .field.bad .err{display:block}
+@media (max-width:620px){
+  .c-grid-2{grid-template-columns:1fr;gap:0}
+  .c-subnav span{font-size:11.2px;padding:5px 8px}
+  .c-cal-day{min-height:40px}
+  .c-cal-day b{font-size:13px}
+}
