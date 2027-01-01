@@ -3153,7 +3153,31 @@ function drawPayReturn(id){
   goal('robokassa_return');
   if(id==='paysuccess'&&order&&order.svc==='consult'){
     var pm=document.getElementById('payMsg');
-    if(pm){ pm.textContent='Оплата принята в обработку. Как только банк подтвердит платёж (обычно 1–2 минуты), мы отправим на '+(order.email||'Вашу электронную почту')+' письмо со ссылкой на встречу в Яндекс Телемосте и приглашением в календарь.'+(order.slot_text?(' Выбранное время: '+order.slot_text+'.'):''); }
+    var baseTxt='Оплата принята в обработку. Как только банк подтвердит платёж (обычно 1–2 минуты), мы отправим на '+(order.email||'Вашу электронную почту')+' письмо со ссылкой на встречу в Яндекс Телемосте и приглашением в календарь.'+(order.slot_text?(' Выбранное время: '+order.slot_text+'.'):'');
+    if(pm){ pm.textContent=baseTxt; }
+    if(order.booking_id&&typeof cApiUrl==='function'&&!order._cPoll){
+      order._cPoll=1; try{ saveOrder(); }catch(x){}
+      var tries=0;
+      var tick=function(){
+        if(++tries>45) return;
+        fetch(cApiUrl('/api/consult/status')+'?id='+encodeURIComponent(order.booking_id),{method:'GET'})
+          .then(function(r){ return r.ok?r.json():null; })
+          .then(function(d){
+            var box=document.getElementById('payMsg'); if(!box) return;
+            if(d&&d.status==='paid'&&d.telemost_url){
+              box.innerHTML='<b>Вы записаны на консультацию!</b> '+esc(order.slot_text||'')+' (45 минут).<br><br><a class="btn b1" href="'+esc(d.telemost_url)+'" target="_blank" rel="noopener">Подключиться к встрече в Яндекс Телемосте</a>'+(d.email_sent?'<p style="margin-top:12px">Ссылка и приглашение в календарь уже отправлены на '+esc(order.email||'вашу почту')+'.</p>':'<p style="margin-top:12px">Ссылка отправляется на '+esc(order.email||'вашу почту')+'.</p>');
+              try{ order.cLink=d.telemost_url; saveOrder(); }catch(x){}
+              return;
+            }
+            if(d&&d.status==='paid_needs_review'){
+              box.textContent='Оплата получена. Мы свяжемся с вами по '+((order.email||'почте'))+' для согласования удобного времени звонка.';
+              return;
+            }
+            setTimeout(tick,4000);
+          },function(){ setTimeout(tick,5000); });
+      };
+      if(!order.cLink) setTimeout(tick,1500); else if(pm) pm.innerHTML='<b>Вы записаны на консультацию!</b> '+esc(order.slot_text||'')+'<br><br><a class="btn b1" href="'+esc(order.cLink)+'" target="_blank" rel="noopener">Подключиться к встрече в Яндекс Телемосте</a>';
+    }
   }
   if(id!=='payfail') return;
   goal('payment_fail');
