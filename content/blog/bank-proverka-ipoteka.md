@@ -46,7 +46,7 @@ category: Проверка квартиры
 <tbody>
 <tr><td>Собственник и обременения по ЕГРН</td><td class="yes">да</td><td class="yes">да</td><td class="yes">да</td></tr>
 <tr><td>Аресты и запреты на регистрацию</td><td class="yes">да</td><td>частично</td><td class="yes">да</td></tr>
-<tr><td>История переходов права</td><td>минимум</td><td>нет</td><td class="yes">да (306 правил)</td></tr>
+<tr><td>История переходов права</td><td>минимум</td><td>нет</td><td class="yes">да (255 правил)</td></tr>
 <tr><td>Банкротство и суды продавца</td><td>базово</td><td>нет</td><td class="yes">да</td></tr>
 <tr><td>Наследники и доли детей</td><td>нет</td><td>нет</td><td class="yes">да</td></tr>
 <tr><td>Перепланировка по документам</td><td>нет</td><td>нет</td><td class="yes">да</td></tr>

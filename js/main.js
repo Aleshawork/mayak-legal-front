@@ -1840,9 +1840,10 @@ function adFromQuery(){
   /* Кнопки «Заказать» в письме разбора: /property/?zakaz=obj-fast|obj-deep|obj-full&ref=…&src=listing[&kn=…].
      Выбираем тариф, прокручиваем к проверке объекта и открываем форму с подставленным номером. */
   var zk=q.get('zakaz');
-  if(['obj-fast','obj-deep','obj-full',OWN_SKU].indexOf(zk)<0) zk=null;   /* obj-own — из писем приёмной (fn-dd-intake/письма.py) */
+  if(['obj-fast','obj-deep','obj-full',OWN_SKU,'land'].indexOf(zk)<0) zk=null;   /* obj-own — письма приёмной; land — отчёты по участкам (наряд 113) */
   if(!kn&&!zk) return;
   var btn=document.querySelector('[data-tiers="obj"]')||document.querySelector('[data-form="svc"][data-svc="obj-fast"]');
+  if(zk==='land') btn=document.querySelector('[data-svc="land"]')||btn;
   var hook=btn&&(btn.closest('article,.card')||btn);
   if(hook&&hook.scrollIntoView) hook.scrollIntoView({block:'center',behavior:REDUCE?'auto':'smooth'});
   if(zk&&SVC[zk]&&document.getElementById('formModal')) setTimeout(function(){
@@ -3928,7 +3929,6 @@ land: {
       fields: ['cad', 'mail']
     },
     builder: {
-      soon: true,   // SOON-BUILDER (02.11.2026): заказ выключен, кнопки «Скоро»; снять — удалить строку и вернуть кнопки на страницах
       group: 'izhs', name: 'Проверка застройщика, подрядчика', price: 1990, priceText: '1 990 ₽', time: 'до 1 дня',
       short: 'Реестры, суды, долги и история сорванных сроков',
       inc: ['Реестры юридических лиц и банкротств', 'Картотека арбитражных дел', 'Исполнительные производства',
