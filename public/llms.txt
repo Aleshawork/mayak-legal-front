@@ -160,3 +160,4 @@
 - [Как проверяется продавец-организация и застройщик: методология и сигналы риска](https://www.mayak-legal.ru/blog/metodologiya-proverki-prodavca/)
 - [Методология проверки земельного участка под ИЖС: как мы оцениваем, можно ли построить дом](https://www.mayak-legal.ru/blog/metodologiya-proverki-uchastka-izhs/)
 - [Как работает бесплатный разбор объявления и чем он отличается от проверки по ЕГРН](https://www.mayak-legal.ru/blog/metodologiya-razbora-obyavleniya/)
+- [Проверка земельного участка под ИЖС: как узнать, что построить дом можно, до аванса](https://www.mayak-legal.ru/blog/proverka-uchastka-pod-izhs-chto-proveryat/)
